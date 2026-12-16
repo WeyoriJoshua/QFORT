@@ -1,0 +1,25 @@
+{
+  "version": "0.1.0",
+  "commit": "3b47273df8535c6d8a5a0107dfb1bed1f3dedc3c",
+  "python": "3.11.9",
+  "torch": "2.5.1+cpu",
+  "profile": "development",
+  "source": {
+    "publisher": "University of Queensland",
+    "record": "https://rdm.uq.edu.au/files/8c6e2a00-ef9c-11ed-827d-e762de186848",
+    "overview": "https://staff.itee.uq.edu.au/marius/NIDS_datasets/",
+    "filename": "NF-UNSW-NB15-v2.csv",
+    "rows": 2390275,
+    "ancestry": "UNSW-NB15",
+    "sha256": null,
+    "dataset": "nf_unsw_v2",
+    "observed_sha256": "05019e3ac8d55b3f074f9f042623bbbb1af2527b8b78558c69353ccb2ccefa3f",
+    "expected_sha256": null,
+    "rows_observed": 2390275,
+    "hash_status": "local_fingerprint_only",
+    "imported_at": "2026-12-16T20:46:15.641096+00:00"
+  },
+  "models": "mlp,periodic,quantum",
+  "methods": "fedavg,median,circular,reference",
+  "publication_eligible": false
+}
