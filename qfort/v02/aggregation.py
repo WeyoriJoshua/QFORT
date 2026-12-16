@@ -36,9 +36,15 @@ def evidence(improvements,labels,classes):
     """Class-macro utility and descriptive normal-approximation uncertainty.
     Group-correlated observations invalidate naive row-level intervals; caller
     supplies one observation per reference feature group. Not risk guarantees."""
+    improvements=np.asarray(improvements,dtype=float)
+    labels=np.asarray(labels)
+    if improvements.ndim!=1 or labels.ndim!=1 or improvements.shape!=labels.shape:
+        raise ValueError("Evidence inputs must be aligned one-dimensional arrays")
+    if classes<1 or not np.isfinite(improvements).all() or not np.isin(labels,np.arange(classes)).all():
+        raise ValueError("Invalid evidence values or class labels")
     u=[]
     for c in range(classes):
-        a=np.asarray(improvements)[labels==c]
+        a=improvements[labels==c]
         if len(a)<3:
             continue
         mean=float(a.mean())
