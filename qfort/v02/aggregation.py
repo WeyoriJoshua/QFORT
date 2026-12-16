@@ -58,6 +58,7 @@ def select(states,base,counts,ev,method):
     ds=[delta(s,base,geometry) for s in states]
     w=np.asarray(counts,dtype=float)
     decisions=["unscored"]*n
+    step=1.
     if method=="reference":
         utility=np.array([e["mean"] for e in ev])
         w=w*np.exp(np.clip(5*utility,-10,10))
@@ -74,6 +75,9 @@ def select(states,base,counts,ev,method):
         w=cap_weights(np.sqrt(w)*np.array(factors),min(1.,2/n))
         if w is None:
             return {k:v.clone() for k,v in base.items()},np.zeros(n),decisions,True
+        # Attenuate the absolute global step as well as relative client weights.
+        # If every client is deferred, the global step is 0.35, not 1.
+        step=float(np.dot(w,np.array(factors)))
         # Bound individual update norms using geometry-consistent deltas.
         norms=np.array([math.sqrt(sum(float(v.square().sum()) for v in d.values())) for d in ds])
         limit=max(1e-8,2*float(np.median(norms)))
@@ -95,7 +99,7 @@ def select(states,base,counts,ev,method):
             change=torch.where(torch.hypot(s,c)>1e-6,torch.atan2(s,c),torch.zeros_like(s))
         else:
             change=(weight*a).sum(0)
-        value=base[key]+change.to(base[key].dtype)
+        value=base[key]+step*change.to(base[key].dtype)
         out[key]=wrap(value) if geometry and key=="theta" else value
     # Median/trimmed mean have no scalar contribution weights; return NaN-free None.
-    return out,(None if method in {"median","trimmed"} else w),decisions,False
+    return out,(None if method in {"median","trimmed"} else w*step),decisions,False

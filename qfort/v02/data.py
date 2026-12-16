@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
-from qfort.partition import FEATURES, partition
+from qfort.partition import FEATURES
 
 
 def group_table(frame):
@@ -90,7 +90,26 @@ def client_pools(group_ids, y, clients, alpha, target, holders, seed):
     """Allocate feature groups once; repeated rows cannot cross clients."""
     unique, first, inverse = np.unique(group_ids,return_index=True,return_inverse=True)
     g_y = y[first]
-    gp, designated = partition(np.arange(len(unique)),g_y,clients,alpha,target,holders,seed)
+    # Independent class RNG streams ensure concentration changes only the target
+    # class allocation, with all other groups held fixed at a given alpha.
+    designated = np.random.default_rng(seed+9001).permutation(clients)[:holders]
+    gp = [[] for _ in range(clients)]
+    for c in np.unique(g_y):
+        rng = np.random.default_rng(seed+104729*(int(c)+1))
+        ids = rng.permutation(np.flatnonzero(g_y==c))
+        eligible = designated if c==target else np.arange(clients)
+        if c==target:
+            if len(ids)<holders:
+                raise ValueError("Not enough distinct rare groups for requested holders")
+            for k,i in zip(eligible,ids[:holders]):
+                gp[k].append(i)
+            ids=ids[holders:]
+        p = (np.ones(len(eligible))/len(eligible) if np.isinf(alpha)
+             else rng.dirichlet(np.full(len(eligible),alpha)))
+        for k,i in zip(rng.choice(eligible,size=len(ids),p=p),ids):
+            gp[k].append(i)
+    if min(map(len,gp))==0:
+        raise ValueError("Empty group client; scenario not qualified")
     pools = [np.flatnonzero(np.isin(inverse,p)) for p in gp]
     if len(np.concatenate(pools)) != len(y) or len(np.unique(np.concatenate(pools))) != len(y):
         raise AssertionError("Client allocation incomplete")

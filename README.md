@@ -31,3 +31,6 @@ The development profile is not confirmatory. All split preprocessing currently u
 
 ## Verified result staging
 See [results policy](docs/results_policy.md) and [environment limitations](docs/environment.md). Use `python -m qfort.publish --run results/unsw_dev --name unsw_dev_v01` before reviewing and pushing a curated results bundle.
+
+## v0.2 integrated development (Windows)
+Preserve v0.1 results. Run `git pull --ff-only origin main`, then `.\RUN_V02.ps1 -Dataset nf_unsw_v2`. The existing verified dataset import is reused. See [v0.2 protocol](docs/V02_PROTOCOL.md). The runner validates, executes a synthetic smoke test, conducts a single integrated development campaign, seals a full local archive and stages a curated results bundle. It does not push results without review. Resume an interrupted campaign with `.\RUN_V02.ps1 -Dataset nf_unsw_v2 -ResumePath "results/v02_nf_unsw_v2_TIMESTAMP"` at completed experiment boundaries.

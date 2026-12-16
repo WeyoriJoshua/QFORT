@@ -68,3 +68,20 @@ def test_archive_bytes(tmp_path):
     (tmp_path/"a.json").write_bytes(b"changed")
     with pytest.raises(ValueError):
         verify(tmp_path)
+
+def test_concentration_isolates_non_target_groups():
+    t,_=group_table(synthetic(2026))
+    _,y,g,r,_=split_groups(t,17,PROFILES["smoke"]["caps"])
+    a,_=client_pools(g["train"],y["train"],4,.5,r[0],4,128)
+    b,_=client_pools(g["train"],y["train"],4,.5,r[0],2,128)
+    for p,q in zip(a,b):
+        assert np.array_equal(p[y["train"][p]!=r[0]],q[y["train"][q]!=r[0]])
+
+
+def test_all_deferred_attenuates_absolute_step():
+    base={"a":torch.zeros(1)}
+    states=[{"a":torch.ones(1)} for _ in range(4)]
+    ev=evidence([0,0,0],[0,0,0],2)
+    result,w,d,f=select(states,base,[1]*4,[ev]*4,"easa")
+    assert result["a"].item()==pytest.approx(.35)
+    assert w.sum()==pytest.approx(.35)

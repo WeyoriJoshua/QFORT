@@ -11,6 +11,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import torch
+from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix, f1_score, matthews_corrcoef, recall_score
 from torch import nn
 
@@ -29,7 +31,7 @@ PROFILES={
     "development":dict(seeds=[17,29,43],clients=10,rounds=25,epochs=1,central_epochs=20,
                  caps=dict(train=1200,validation=300,reference=300,test=300))
 }
-KINDS=("mlp","periodic","quantum")
+KINDS=("mlp","periodic","quantum","quantum_noent")
 METHODS=("fedavg","fedprox","median","trimmed","reference","circular","easa","easa_euclidean")
 
 
@@ -142,7 +144,10 @@ def plan(seed,profile,groups,y,rare):
     # Same clients and samples throughout paired evidence/fault comparisons.
     iid,hi=client_pools(groups,y,n,math.inf,target,n,seed+10)
     non,hj=client_pools(groups,y,n,.5,target,n,seed+11)
-    concentrated,hk=client_pools(groups,y,n,.5,target,2,seed+12)
+    concentrated,hk=client_pools(groups,y,n,.5,target,2,seed+11)
+    for a,b in zip(non,concentrated):
+        if not np.array_equal(a[y[a]!=target],b[y[b]!=target]):
+            raise AssertionError("Non-target allocation changed")
     faults=sorted(np.random.default_rng(seed+30).choice(n,max(1,n//5),replace=False).tolist())
     specs=[("iid_clean",iid,hi,False,"none",[]),
            ("non_iid_clean",non,hj,False,"none",[]),
@@ -363,6 +368,16 @@ def run(args):
         atomic_npz(folder/"groups.npz",**groups)
         complete,missing=matched_reference(groups["reference"],labels["reference"],rare[0],seed+40)
         scenarios=plan(seed,profile,groups["train"],labels["train"],rare)
+        # Strong conventional centralized controls on the same sampled rows.
+        for name,est in [
+            ("logistic",LogisticRegression(max_iter=500,class_weight="balanced",random_state=seed)),
+            ("random_forest",RandomForestClassifier(n_estimators=120,min_samples_leaf=2,class_weight="balanced",random_state=seed,n_jobs=1)),
+            ("hist_gradient_boost",HistGradientBoostingClassifier(max_iter=100,random_state=seed,class_weight="balanced"))
+        ]:
+            est.fit(arrays["train"],labels["train"])
+            pred=est.predict_proba(arrays["test"])
+            result=metrics(torch.from_numpy(np.log(np.clip(pred,1e-12,1))),y["test"],rare,classes)
+            write_json(folder/f"central_{name}.json",dict(test=result,selection="fixed development baseline"))
         for kind in KINDS:
             # Tuning replay is deterministic; central artifacts are regenerated on
             # interrupted runs (federated experiments are skipped when sealed).
@@ -387,12 +402,17 @@ def run(args):
                 for method in METHODS:
                     if kind=="mlp" and method in {"circular","easa_euclidean"}:
                         continue
+                    if kind=="quantum_noent" and method not in {"fedavg","easa"}:
+                        continue
                     if args.profile=="smoke" and method not in {"fedavg","circular","easa"}:
                         continue
                     dest=cell/f"{kind}_{method}.json"
                     expected.append(dest)
                     if dest.exists():
                         previous=read_json(dest)
+                        identity=previous["result"]
+                        if (identity["seed"],identity["scenario"],identity["model"],identity["method"])!=(seed,name,kind,method):
+                            raise ValueError("Checkpoint identity mismatch")
                         if len(previous["trajectory"])!=profile["rounds"]:
                             raise ValueError("Incomplete checkpoint")
                         continue
@@ -406,6 +426,9 @@ def run(args):
                 write_json(folder/f"screen_q{q}_d{d}.json",tuned)
     rows=[read_json(p)["result"] for p in expected]
     frame=pd.DataFrame(rows)
+    expected_count=576 if args.profile=="development" else 40
+    if len(frame)!=expected_count:
+        raise AssertionError(f"Expected {expected_count} runs, got {len(frame)}")
     if frame.duplicated(["seed","scenario","model","method"]).any():
         raise AssertionError("Duplicate experimental identifiers")
     frame.to_csv(out/"metrics.csv",index=False,lineterminator="\n",encoding="utf-8")
