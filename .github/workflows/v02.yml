@@ -1,0 +1,22 @@
+name: Q-FORT v0.2 qualification smoke
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements-quantum.txt
+      - run: python -m pytest -q
+      - run: python -m qfort.v02.runner --synthetic --profile smoke --out results/v02_ci
+      - run: python -m qfort.v02.publish --run results/v02_ci --name v02_ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v02-synthetic-development
+          path: results/v02_ci/
