@@ -10,10 +10,10 @@ function Invoke-Checked {
     & $Exe @Arguments
     if ($LASTEXITCODE -ne 0) { throw "$Exe failed: $LASTEXITCODE" }
 }
-if (-not (Test-Path ".venv\Scripts\python.exe")) {
-    Invoke-Checked "py" @("-3.11","-m","venv",".venv")
+if (-not (Test-Path ".venv_qfort\Scripts\python.exe")) {
+    Invoke-Checked "py" @("-3.11","-m","venv",".venv_qfort")
 }
-$Python = ".\.venv\Scripts\python.exe"
+$Python = ".\.venv_qfort\Scripts\python.exe"
 $Req = if ($Quantum) {"requirements-quantum.txt"} else {"requirements.txt"}
 Invoke-Checked $Python @("-m","pip","install","-r",$Req)
 Invoke-Checked $Python @("-m","pytest","-q")

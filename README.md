@@ -7,18 +7,18 @@ From an empty parent directory:
 ```powershell
 git clone https://github.com/WeyoriJoshua/QFORT.git
 cd QFORT
-py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m qfort.run --synthetic --profile smoke --out results/smoke
+py -3.11 -m venv .venv_qfort
+.\.venv_qfort\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv_qfort\Scripts\python.exe -m pytest -q
+.\.venv_qfort\Scripts\python.exe -m qfort.run --synthetic --profile smoke --out results/smoke
 ```
 For quantum runs install requirements-quantum.txt; use --models mlp,periodic,quantum. CPU is the current execution backend; CUDA support is planned, not yet implemented.
 
 ## Real data
 Review the official download records in data/sources.json (also accessible through `python -m qfort.data sources`). UQ records are landing pages, not assumed direct binary URLs. Download the original archive, extract the CSV, and import it:
 ```powershell
-.\.venv\Scripts\python.exe -m qfort.data import --dataset nf_unsw_v2 --file "D:\Downloads\NF-UNSW-NB15-v2.csv"
-.\.venv\Scripts\python.exe -m qfort.run --dataset nf_unsw_v2 --profile development --out results/unsw_dev
+.\.venv_qfort\Scripts\python.exe -m qfort.data import --dataset nf_unsw_v2 --file "D:\Downloads\NF-UNSW-NB15-v2.csv"
+.\.venv_qfort\Scripts\python.exe -m qfort.run --dataset nf_unsw_v2 --profile development --out results/unsw_dev
 ```
 For a direct HTTPS file URL supplied by the publisher, `qfort.data import --url URL --sha256 HASH --dataset ID` verifies the expected hash before accepting it (CSV only). Local imports record SHA-256 but are unverified against a publisher hash unless --sha256 is given. Do not interpret a locally calculated digest as source authentication. Raw data stay outside Git.
 

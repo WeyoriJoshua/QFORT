@@ -7,3 +7,5 @@ data/cache/
 results/**/checkpoints/
 *.pt
 *.part
+.venv_qfort/
+/results/
