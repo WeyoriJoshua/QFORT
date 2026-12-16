@@ -1,0 +1,29 @@
+{
+  "nf_unsw_v2": {
+    "publisher": "University of Queensland",
+    "record": "https://rdm.uq.edu.au/files/8c6e2a00-ef9c-11ed-827d-e762de186848",
+    "overview": "https://staff.itee.uq.edu.au/marius/NIDS_datasets/",
+    "filename": "NF-UNSW-NB15-v2.csv",
+    "rows": 2390275,
+    "ancestry": "UNSW-NB15",
+    "sha256": null
+  },
+  "nf_ton_v2": {
+    "publisher": "University of Queensland",
+    "record": "https://rdm.uq.edu.au/files/a4ad7080-ef9c-11ed-a964-b70596e96ad5",
+    "overview": "https://staff.itee.uq.edu.au/marius/NIDS_datasets/",
+    "filename": "NF-ToN-IoT-v2.csv",
+    "rows": 16940496,
+    "ancestry": "ToN-IoT",
+    "sha256": null
+  },
+  "nf_cic_v2": {
+    "publisher": "University of Queensland",
+    "record": "https://rdm.uq.edu.au/files/ce5161d0-ef9c-11ed-827d-e762de186848",
+    "overview": "https://staff.itee.uq.edu.au/marius/NIDS_datasets/",
+    "filename": "NF-CSE-CIC-IDS2018-v2.csv",
+    "rows": 18893708,
+    "ancestry": "CSE-CIC-IDS2018",
+    "sha256": null
+  }
+}
