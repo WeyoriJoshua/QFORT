@@ -12,7 +12,7 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m qfort.run --synthetic --profile smoke --out results/smoke
 ```
-For quantum runs install requirements-quantum.txt; use --models mlp,periodic,quantum. CPU is the reference execution backend; CUDA is optional for classical models only.
+For quantum runs install requirements-quantum.txt; use --models mlp,periodic,quantum. CPU is the current execution backend; CUDA support is planned, not yet implemented.
 
 ## Real data
 Review the official download records in data/sources.json (also accessible through `python -m qfort.data sources`). UQ records are landing pages, not assumed direct binary URLs. Download the original archive, extract the CSV, and import it:
@@ -28,3 +28,6 @@ For a direct HTTPS file URL supplied by the publisher, `qfort.data import --url 
 3. Frozen confirmatory benchmark: group/time holdouts, independent partitions/seeds, matched tuning and compute, calibrated utility and fairness, external validation, release and clean reproduction.
 
 The development profile is not confirmatory. All split preprocessing currently uses a simulation-wide training-only scaler (not a privacy guarantee). The initial split groups identical model inputs, not hosts or time; no claim of deployment generalisation. No adaptive attacks, formal Byzantine guarantees, secure aggregation, hardware speedup or quantum advantage claims. See docs/protocol.md. Use unique output directories; existing results are never overwritten.
+
+## Verified result staging
+See [results policy](docs/results_policy.md) and [environment limitations](docs/environment.md). Use `python -m qfort.publish --run results/unsw_dev --name unsw_dev_v01` before reviewing and pushing a curated results bundle.
