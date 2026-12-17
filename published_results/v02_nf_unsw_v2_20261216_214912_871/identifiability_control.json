@@ -1,0 +1,28 @@
+{
+  "compromised_observation": {
+    "count": 10,
+    "history": [
+      0.0,
+      0.0
+    ],
+    "reference_utility": 0.0,
+    "update": [
+      0.0,
+      0.0
+    ]
+  },
+  "equal_prior_min_error": 0.5,
+  "honest_observation": {
+    "count": 10,
+    "history": [
+      0.0,
+      0.0
+    ],
+    "reference_utility": 0.0,
+    "update": [
+      0.0,
+      0.0
+    ]
+  },
+  "interpretation": "Identical constructed observation; latent role only; no inferred harm"
+}

@@ -1,0 +1,54 @@
+{
+  "conflicting_class_counts": {
+    "analysis": 1956,
+    "backdoor": 1893,
+    "benign": 1134,
+    "dos": 2698,
+    "exploits": 7414,
+    "fuzzers": 6518,
+    "generic": 13434,
+    "reconnaissance": 12471,
+    "shellcode": 873,
+    "worms": 107
+  },
+  "conflicting_rows": 48498,
+  "consistent_class_counts": {
+    "analysis": 343,
+    "backdoor": 276,
+    "benign": 2294088,
+    "dos": 3096,
+    "exploits": 24137,
+    "fuzzers": 15792,
+    "generic": 3126,
+    "reconnaissance": 308,
+    "shellcode": 554,
+    "worms": 57
+  },
+  "consistent_rows": 2341777,
+  "raw_class_counts": {
+    "analysis": 2299,
+    "backdoor": 2169,
+    "benign": 2295222,
+    "dos": 5794,
+    "exploits": 31551,
+    "fuzzers": 22310,
+    "generic": 16560,
+    "reconnaissance": 12779,
+    "shellcode": 1427,
+    "worms": 164
+  },
+  "raw_rows": 2390275,
+  "unique_consistent_groups": 84670,
+  "unique_groups_by_class": {
+    "analysis": 336,
+    "backdoor": 139,
+    "benign": 53358,
+    "dos": 2762,
+    "exploits": 19956,
+    "fuzzers": 6167,
+    "generic": 1606,
+    "reconnaissance": 188,
+    "shellcode": 119,
+    "worms": 39
+  }
+}
