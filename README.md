@@ -41,3 +41,13 @@ After the v0.2 curated bundle is pushed, use `.\RUN_V03.ps1 -Datasets nf_unsw_v2
 The run adds 552 new configurations and reuses 576 verified v0.2 controls.
 See [v0.3 protocol](docs/V03_PROTOCOL.md) for the bounded tangent aggregator,
 ablation matrix, optional additional datasets, limitations, resume and publication.
+
+## v0.4 consolidated external replication (Windows)
+Preserves v0.3 UNSW artifacts. Adds stable all-norm tangent clipping,
+independent calibration at empirical 1% and 5% false-alarm targets, stronger
+comparison controls and two external source campaigns. Run
+`git pull --ff-only origin main`, then `.\RUN_V04.ps1` if the source CSVs are
+already imported, or supply `-TonCsv` and `-CicCsv`. See
+[the v0.4 protocol](docs/V04_PROTOCOL.md) for official source links,
+qualification, matrix, calibration, limitations and resume. The 2,040 planned
+runs are not results; qualification, complete execution and audit are required.
