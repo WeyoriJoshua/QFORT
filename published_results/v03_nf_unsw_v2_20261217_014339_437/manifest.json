@@ -1,0 +1,96 @@
+{
+  "aggregation": {
+    "cap_multiplier": 2.0,
+    "loss_cap": 2.0,
+    "prior_groups": 10.0,
+    "radius_ceiling": 2.0,
+    "radius_floor": 0.05,
+    "radius_multiplier": 2.0,
+    "temperature": 3.0,
+    "uniform_mix": 0.25
+  },
+  "baseline": {
+    "commit": "4010cb37501b2248064cfe9f6c320a25c0a50b26",
+    "directory": "v02_nf_unsw_v2_20261216_214912_871",
+    "sha256": "f83c6d983a850bc0b1dce33249d863d165459306f7c7edac6f7ced2a0cec9218"
+  },
+  "commit": "f1169415368a122652fd66122f70d05252415d95",
+  "configuration": {
+    "caps": {
+      "reference": 300,
+      "test": 300,
+      "train": 1200,
+      "validation": 300
+    },
+    "central_epochs": 20,
+    "clients": 10,
+    "epochs": 1,
+    "rounds": 25,
+    "seeds": [
+      17,
+      29,
+      43
+    ]
+  },
+  "device": "cpu",
+  "models": [
+    "mlp",
+    "periodic",
+    "quantum",
+    "quantum_noent"
+  ],
+  "new_methods": {
+    "mlp": [
+      "qfort",
+      "qfort_no_specialist",
+      "qfort_uniform",
+      "qfort_no_clip",
+      "qfort_no_fallback"
+    ],
+    "periodic": [
+      "qfort",
+      "qfort_no_specialist",
+      "qfort_uniform",
+      "qfort_no_clip",
+      "qfort_no_fallback",
+      "qfort_euclidean"
+    ],
+    "quantum": [
+      "qfort",
+      "qfort_no_specialist",
+      "qfort_uniform",
+      "qfort_no_clip",
+      "qfort_no_fallback",
+      "qfort_euclidean"
+    ],
+    "quantum_noent": [
+      "qfort",
+      "qfort_no_specialist",
+      "qfort_uniform",
+      "qfort_no_clip",
+      "qfort_no_fallback",
+      "qfort_euclidean"
+    ]
+  },
+  "numpy": "1.26.4",
+  "profile": "development",
+  "publication_eligible": false,
+  "python": "3.11.9",
+  "source": {
+    "ancestry": "UNSW-NB15",
+    "dataset": "nf_unsw_v2",
+    "expected_sha256": null,
+    "filename": "NF-UNSW-NB15-v2.csv",
+    "hash_status": "local_fingerprint_only",
+    "imported_at": "2026-12-16T20:46:15.641096+00:00",
+    "observed_sha256": "05019e3ac8d55b3f074f9f042623bbbb1af2527b8b78558c69353ccb2ccefa3f",
+    "overview": "https://staff.itee.uq.edu.au/marius/NIDS_datasets/",
+    "publisher": "University of Queensland",
+    "record": "https://rdm.uq.edu.au/files/8c6e2a00-ef9c-11ed-827d-e762de186848",
+    "rows": 2390275,
+    "rows_observed": 2390275,
+    "sha256": null
+  },
+  "torch": "2.5.1+cpu",
+  "version": "0.3.0"
+}
