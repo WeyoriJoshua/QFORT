@@ -34,3 +34,10 @@ See [results policy](docs/results_policy.md) and [environment limitations](docs/
 
 ## v0.2 integrated development (Windows)
 Preserve v0.1 results. Run `git pull --ff-only origin main`, then `.\RUN_V02.ps1 -Dataset nf_unsw_v2`. The existing verified dataset import is reused. See [v0.2 protocol](docs/V02_PROTOCOL.md). The runner validates, executes a synthetic smoke test, conducts a single integrated development campaign, seals a full local archive and stages a curated results bundle. It does not push results without review. Resume an interrupted campaign with `.\RUN_V02.ps1 -Dataset nf_unsw_v2 -ResumePath "results/v02_nf_unsw_v2_TIMESTAMP"` at completed experiment boundaries.
+
+
+## v0.3 consolidated development (Windows)
+After the v0.2 curated bundle is pushed, use `.\RUN_V03.ps1 -Datasets nf_unsw_v2`.
+The run adds 552 new configurations and reuses 576 verified v0.2 controls.
+See [v0.3 protocol](docs/V03_PROTOCOL.md) for the bounded tangent aggregator,
+ablation matrix, optional additional datasets, limitations, resume and publication.

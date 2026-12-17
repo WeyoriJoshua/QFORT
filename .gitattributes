@@ -2,3 +2,4 @@
 *.py text eol=lf
 *.ps1 text eol=crlf
 published_results/v02_*/** -text
+published_results/v03_*/** -text
