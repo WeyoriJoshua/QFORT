@@ -51,3 +51,13 @@ already imported, or supply `-TonCsv` and `-CicCsv`. See
 [the v0.4 protocol](docs/V04_PROTOCOL.md) for official source links,
 qualification, matrix, calibration, limitations and resume. The 2,040 planned
 runs are not results; qualification, complete execution and audit are required.
+
+## v0.5 ambiguity-inclusive, reference-adaptive development
+Preserves all earlier results. See [v0.5 protocol](docs/V05_PROTOCOL.md).
+Run `git pull --ff-only origin main` and `.\RUN_V05.ps1` to reuse the
+existing external imports, qualify, train 1,000 matched runs, reconstruct
+recorded calibration/metrics, archive and stage aggregate-only results.
+The new method uses a capped sample-count anchor, preserves conflicting-label
+group multiplicities, and selects checkpoints by validation macro F1 and
+low-FPR partial AUC. CPU simulations; development only, no quantum superiority
+or deployment claims. Local score/membership arrays stay outside Git.
