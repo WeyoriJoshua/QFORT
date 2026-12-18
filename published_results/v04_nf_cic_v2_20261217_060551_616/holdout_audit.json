@@ -1,0 +1,475 @@
+{
+  "calibration": {
+    "audit": [
+      {
+        "certainty_groups": 409,
+        "estimated_rows": 813050.3203172666,
+        "exact": false,
+        "label": "benign",
+        "population_groups": 119158,
+        "population_rows": 846349,
+        "selected_groups": 2048
+      },
+      {
+        "certainty_groups": 30,
+        "estimated_rows": 479.0,
+        "exact": true,
+        "label": "bot",
+        "population_groups": 30,
+        "population_rows": 479,
+        "selected_groups": 30
+      },
+      {
+        "certainty_groups": 7,
+        "estimated_rows": 21.0,
+        "exact": true,
+        "label": "brute force -web",
+        "population_groups": 7,
+        "population_rows": 21,
+        "selected_groups": 7
+      },
+      {
+        "certainty_groups": 10,
+        "estimated_rows": 11.0,
+        "exact": true,
+        "label": "brute force -xss",
+        "population_groups": 10,
+        "population_rows": 11,
+        "selected_groups": 10
+      },
+      {
+        "certainty_groups": 409,
+        "estimated_rows": 55222.93044539353,
+        "exact": false,
+        "label": "ddos attack-hoic",
+        "population_groups": 3968,
+        "population_rows": 55303,
+        "selected_groups": 2048
+      },
+      {
+        "certainty_groups": 211,
+        "estimated_rows": 214.0,
+        "exact": true,
+        "label": "ddos attack-loic-udp",
+        "population_groups": 211,
+        "population_rows": 214,
+        "selected_groups": 211
+      },
+      {
+        "certainty_groups": 1563,
+        "estimated_rows": 16464.0,
+        "exact": true,
+        "label": "ddos attacks-loic-http",
+        "population_groups": 1563,
+        "population_rows": 16464,
+        "selected_groups": 1563
+      },
+      {
+        "certainty_groups": 409,
+        "estimated_rows": 2742.0,
+        "exact": false,
+        "label": "dos attacks-goldeneye",
+        "population_groups": 2437,
+        "population_rows": 2742,
+        "selected_groups": 2048
+      },
+      {
+        "certainty_groups": 409,
+        "estimated_rows": 45199.09945088469,
+        "exact": false,
+        "label": "dos attacks-hulk",
+        "population_groups": 15980,
+        "population_rows": 43562,
+        "selected_groups": 2048
+      },
+      {
+        "certainty_groups": 1,
+        "estimated_rows": 60.0,
+        "exact": true,
+        "label": "dos attacks-slowhttptest",
+        "population_groups": 1,
+        "population_rows": 60,
+        "selected_groups": 1
+      },
+      {
+        "certainty_groups": 17,
+        "estimated_rows": 208.0,
+        "exact": true,
+        "label": "dos attacks-slowloris",
+        "population_groups": 17,
+        "population_rows": 208,
+        "selected_groups": 17
+      },
+      {
+        "certainty_groups": 1,
+        "estimated_rows": 2226.0,
+        "exact": true,
+        "label": "ftp-bruteforce",
+        "population_groups": 1,
+        "population_rows": 2226,
+        "selected_groups": 1
+      },
+      {
+        "certainty_groups": 702,
+        "estimated_rows": 2802.0,
+        "exact": true,
+        "label": "infilteration",
+        "population_groups": 702,
+        "population_rows": 2802,
+        "selected_groups": 702
+      },
+      {
+        "certainty_groups": 5,
+        "estimated_rows": 5.0,
+        "exact": true,
+        "label": "sql injection",
+        "population_groups": 5,
+        "population_rows": 5,
+        "selected_groups": 5
+      },
+      {
+        "certainty_groups": 996,
+        "estimated_rows": 6013.0,
+        "exact": true,
+        "label": "ssh-bruteforce",
+        "population_groups": 996,
+        "population_rows": 6013,
+        "selected_groups": 996
+      }
+    ],
+    "selected_sha256": "0a0f03daf095db7d891d1f532c3283c43094941247d73262495903c4d66ae5d0"
+  },
+  "capped_test_sha256": "a57aa3a144605a01cb247332fb44140e9419e505f78571fbcb2715ba6ada272e",
+  "population_test": {
+    "audit": [
+      {
+        "certainty_groups": 409,
+        "estimated_rows": 1182208.9334960342,
+        "exact": false,
+        "label": "benign",
+        "population_groups": 178737,
+        "population_rows": 1173601,
+        "selected_groups": 2048
+      },
+      {
+        "certainty_groups": 45,
+        "estimated_rows": 134450.0,
+        "exact": true,
+        "label": "bot",
+        "population_groups": 45,
+        "population_rows": 134450,
+        "selected_groups": 45
+      },
+      {
+        "certainty_groups": 11,
+        "estimated_rows": 12.0,
+        "exact": true,
+        "label": "brute force -web",
+        "population_groups": 11,
+        "population_rows": 12,
+        "selected_groups": 11
+      },
+      {
+        "certainty_groups": 15,
+        "estimated_rows": 18.0,
+        "exact": true,
+        "label": "brute force -xss",
+        "population_groups": 15,
+        "population_rows": 18,
+        "selected_groups": 15
+      },
+      {
+        "certainty_groups": 409,
+        "estimated_rows": 72569.64795607078,
+        "exact": false,
+        "label": "ddos attack-hoic",
+        "population_groups": 5952,
+        "population_rows": 70832,
+        "selected_groups": 2048
+      },
+      {
+        "certainty_groups": 316,
+        "estimated_rows": 316.0,
+        "exact": true,
+        "label": "ddos attack-loic-udp",
+        "population_groups": 316,
+        "population_rows": 316,
+        "selected_groups": 316
+      },
+      {
+        "certainty_groups": 409,
+        "estimated_rows": 19341.0,
+        "exact": false,
+        "label": "ddos attacks-loic-http",
+        "population_groups": 2344,
+        "population_rows": 19341,
+        "selected_groups": 2048
+      },
+      {
+        "certainty_groups": 409,
+        "estimated_rows": 4154.86760219646,
+        "exact": false,
+        "label": "dos attacks-goldeneye",
+        "population_groups": 3656,
+        "population_rows": 4154,
+        "selected_groups": 2048
+      },
+      {
+        "certainty_groups": 409,
+        "estimated_rows": 64728.838316046385,
+        "exact": false,
+        "label": "dos attacks-hulk",
+        "population_groups": 23970,
+        "population_rows": 64661,
+        "selected_groups": 2048
+      },
+      {
+        "certainty_groups": 2,
+        "estimated_rows": 2277.0,
+        "exact": true,
+        "label": "dos attacks-slowhttptest",
+        "population_groups": 2,
+        "population_rows": 2277,
+        "selected_groups": 2
+      },
+      {
+        "certainty_groups": 24,
+        "estimated_rows": 177.0,
+        "exact": true,
+        "label": "dos attacks-slowloris",
+        "population_groups": 24,
+        "population_rows": 177,
+        "selected_groups": 24
+      },
+      {
+        "certainty_groups": 2,
+        "estimated_rows": 2058.0,
+        "exact": true,
+        "label": "ftp-bruteforce",
+        "population_groups": 2,
+        "population_rows": 2058,
+        "selected_groups": 2
+      },
+      {
+        "certainty_groups": 1053,
+        "estimated_rows": 2463.0,
+        "exact": true,
+        "label": "infilteration",
+        "population_groups": 1053,
+        "population_rows": 2463,
+        "selected_groups": 1053
+      },
+      {
+        "certainty_groups": 7,
+        "estimated_rows": 8.0,
+        "exact": true,
+        "label": "sql injection",
+        "population_groups": 7,
+        "population_rows": 8,
+        "selected_groups": 7
+      },
+      {
+        "certainty_groups": 1494,
+        "estimated_rows": 9255.0,
+        "exact": true,
+        "label": "ssh-bruteforce",
+        "population_groups": 1494,
+        "population_rows": 9255,
+        "selected_groups": 1494
+      }
+    ],
+    "selected_sha256": "9809530e77b71e34aef888d74d52c430fd55d3caeb5336b0b30b6611cf4fcb9b"
+  },
+  "splits": {
+    "calibration": {
+      "class_groups": [
+        119158,
+        30,
+        7,
+        10,
+        3968,
+        211,
+        1563,
+        2437,
+        15980,
+        1,
+        17,
+        1,
+        702,
+        5,
+        996
+      ],
+      "class_rows": [
+        846349,
+        479,
+        21,
+        11,
+        55303,
+        214,
+        16464,
+        2742,
+        43562,
+        60,
+        208,
+        2226,
+        2802,
+        5,
+        6013
+      ],
+      "groups": 145086,
+      "sha256": "839b2b0ccc028c0cd3d94a9e1f493d31c331ff41ba8b1dd40a4ef1a5a99dc523"
+    },
+    "reference": {
+      "class_groups": [
+        119158,
+        30,
+        8,
+        10,
+        3968,
+        211,
+        1563,
+        2437,
+        15980,
+        1,
+        17,
+        1,
+        702,
+        5,
+        996
+      ],
+      "class_rows": [
+        734221,
+        126,
+        19,
+        13,
+        48859,
+        211,
+        39973,
+        2758,
+        42854,
+        2525,
+        1492,
+        4041,
+        2826,
+        5,
+        25382
+      ],
+      "groups": 145087,
+      "sha256": "b0abd5a28113d4c2d870566fa50fef79b10f2a1a24f9bd3b78fde6ca95fdcb71"
+    },
+    "test": {
+      "class_groups": [
+        178737,
+        45,
+        11,
+        15,
+        5952,
+        316,
+        2344,
+        3656,
+        23970,
+        2,
+        24,
+        2,
+        1053,
+        7,
+        1494
+      ],
+      "class_rows": [
+        1173601,
+        134450,
+        12,
+        18,
+        70832,
+        316,
+        19341,
+        4154,
+        64661,
+        2277,
+        177,
+        2058,
+        2463,
+        8,
+        9255
+      ],
+      "groups": 217628,
+      "sha256": "b92bd063be710134e8733edc72c05d0cd41b35d46e60f0be0312e1c9a94a3276"
+    },
+    "train": {
+      "class_groups": [
+        655366,
+        163,
+        38,
+        52,
+        21820,
+        1155,
+        8592,
+        13402,
+        87887,
+        3,
+        87,
+        4,
+        3858,
+        24,
+        5475
+      ],
+      "class_rows": [
+        5554472,
+        7095,
+        146,
+        60,
+        283757,
+        1156,
+        218137,
+        15310,
+        237952,
+        8115,
+        7555,
+        12979,
+        10156,
+        26,
+        46454
+      ],
+      "groups": 797926,
+      "sha256": "dcc068fefa80cb9e2ac8f18893439ff7211fd120c82e6663df6e40f5d5696978"
+    },
+    "validation": {
+      "class_groups": [
+        119158,
+        31,
+        8,
+        10,
+        3968,
+        211,
+        1563,
+        2438,
+        15981,
+        1,
+        17,
+        2,
+        702,
+        5,
+        996
+      ],
+      "class_rows": [
+        756400,
+        947,
+        14,
+        13,
+        49563,
+        215,
+        4943,
+        2759,
+        43506,
+        1139,
+        80,
+        4629,
+        1764,
+        5,
+        7875
+      ],
+      "groups": 145091,
+      "sha256": "8ade2b1ce62a0894fbe40fe905c7765a200a81785388491746e342623190695b"
+    }
+  }
+}

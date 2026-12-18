@@ -1,0 +1,335 @@
+{
+  "calibration": {
+    "audit": [
+      {
+        "certainty_groups": 10,
+        "estimated_rows": 112.0,
+        "exact": true,
+        "label": "backdoor",
+        "population_groups": 10,
+        "population_rows": 112,
+        "selected_groups": 10
+      },
+      {
+        "certainty_groups": 409,
+        "estimated_rows": 141724.8615009152,
+        "exact": false,
+        "label": "benign",
+        "population_groups": 16103,
+        "population_rows": 141938,
+        "selected_groups": 2048
+      },
+      {
+        "certainty_groups": 409,
+        "estimated_rows": 124894.45332519831,
+        "exact": false,
+        "label": "ddos",
+        "population_groups": 15767,
+        "population_rows": 123811,
+        "selected_groups": 2048
+      },
+      {
+        "certainty_groups": 213,
+        "estimated_rows": 632.0,
+        "exact": true,
+        "label": "dos",
+        "population_groups": 213,
+        "population_rows": 632,
+        "selected_groups": 213
+      },
+      {
+        "certainty_groups": 409,
+        "estimated_rows": 48591.7913361806,
+        "exact": false,
+        "label": "injection",
+        "population_groups": 11709,
+        "population_rows": 48825,
+        "selected_groups": 2048
+      },
+      {
+        "certainty_groups": 83,
+        "estimated_rows": 166.0,
+        "exact": true,
+        "label": "mitm",
+        "population_groups": 83,
+        "population_rows": 166,
+        "selected_groups": 83
+      },
+      {
+        "certainty_groups": 409,
+        "estimated_rows": 145431.2904209884,
+        "exact": false,
+        "label": "password",
+        "population_groups": 11161,
+        "population_rows": 146648,
+        "selected_groups": 2048
+      },
+      {
+        "certainty_groups": 52,
+        "estimated_rows": 204.0,
+        "exact": true,
+        "label": "ransomware",
+        "population_groups": 52,
+        "population_rows": 204,
+        "selected_groups": 52
+      },
+      {
+        "certainty_groups": 1970,
+        "estimated_rows": 49227.0,
+        "exact": true,
+        "label": "scanning",
+        "population_groups": 1970,
+        "population_rows": 49227,
+        "selected_groups": 1970
+      },
+      {
+        "certainty_groups": 409,
+        "estimated_rows": 115125.66809029898,
+        "exact": false,
+        "label": "xss",
+        "population_groups": 17769,
+        "population_rows": 116209,
+        "selected_groups": 2048
+      }
+    ],
+    "selected_sha256": "8df3c26d45f1f902b49cd4394436faeede3fe1a77156e4edfa9827d382377fd9"
+  },
+  "capped_test_sha256": "893148a361cd178de14cd5ebb74f3502bb2ef91cb6ce7aca95071d3cc35ca977",
+  "population_test": {
+    "audit": [
+      {
+        "certainty_groups": 14,
+        "estimated_rows": 9875.0,
+        "exact": true,
+        "label": "backdoor",
+        "population_groups": 14,
+        "population_rows": 9875,
+        "selected_groups": 14
+      },
+      {
+        "certainty_groups": 409,
+        "estimated_rows": 210841.42953020133,
+        "exact": false,
+        "label": "benign",
+        "population_groups": 24155,
+        "population_rows": 211771,
+        "selected_groups": 2048
+      },
+      {
+        "certainty_groups": 409,
+        "estimated_rows": 148768.26479560707,
+        "exact": false,
+        "label": "ddos",
+        "population_groups": 23650,
+        "population_rows": 151156,
+        "selected_groups": 2048
+      },
+      {
+        "certainty_groups": 319,
+        "estimated_rows": 15824.0,
+        "exact": true,
+        "label": "dos",
+        "population_groups": 319,
+        "population_rows": 15824,
+        "selected_groups": 319
+      },
+      {
+        "certainty_groups": 409,
+        "estimated_rows": 73084.28859060402,
+        "exact": false,
+        "label": "injection",
+        "population_groups": 17564,
+        "population_rows": 72145,
+        "selected_groups": 2048
+      },
+      {
+        "certainty_groups": 125,
+        "estimated_rows": 216.0,
+        "exact": true,
+        "label": "mitm",
+        "population_groups": 125,
+        "population_rows": 216,
+        "selected_groups": 125
+      },
+      {
+        "certainty_groups": 409,
+        "estimated_rows": 194043.14399023796,
+        "exact": false,
+        "label": "password",
+        "population_groups": 16741,
+        "population_rows": 195214,
+        "selected_groups": 2048
+      },
+      {
+        "certainty_groups": 77,
+        "estimated_rows": 1715.0,
+        "exact": true,
+        "label": "ransomware",
+        "population_groups": 77,
+        "population_rows": 1715,
+        "selected_groups": 77
+      },
+      {
+        "certainty_groups": 409,
+        "estimated_rows": 446146.25503355707,
+        "exact": false,
+        "label": "scanning",
+        "population_groups": 2954,
+        "population_rows": 446196,
+        "selected_groups": 2048
+      },
+      {
+        "certainty_groups": 409,
+        "estimated_rows": 176441.84746796827,
+        "exact": false,
+        "label": "xss",
+        "population_groups": 26654,
+        "population_rows": 174296,
+        "selected_groups": 2048
+      }
+    ],
+    "selected_sha256": "98cb50fec72f90c9c7f474503bbc6e5de8e07b5e4360178286672a78c911ab9c"
+  },
+  "splits": {
+    "calibration": {
+      "class_groups": [
+        10,
+        16103,
+        15767,
+        213,
+        11709,
+        83,
+        11161,
+        52,
+        1970,
+        17769
+      ],
+      "class_rows": [
+        112,
+        141938,
+        123811,
+        632,
+        48825,
+        166,
+        146648,
+        204,
+        49227,
+        116209
+      ],
+      "groups": 74837,
+      "sha256": "54f9c4c2b1049008fe6b914559317dcbb10d8132c527e075702d15cad18d4e26"
+    },
+    "reference": {
+      "class_groups": [
+        10,
+        16103,
+        15767,
+        213,
+        11709,
+        84,
+        11161,
+        52,
+        1970,
+        17769
+      ],
+      "class_rows": [
+        30,
+        3122887,
+        153554,
+        39907,
+        44302,
+        114,
+        117319,
+        189,
+        33121,
+        117794
+      ],
+      "groups": 74838,
+      "sha256": "e8e899046eef3e22192daa8d55b98de26a0aa4e39a41957372050a8202946e7b"
+    },
+    "test": {
+      "class_groups": [
+        14,
+        24155,
+        23650,
+        319,
+        17564,
+        125,
+        16741,
+        77,
+        2954,
+        26654
+      ],
+      "class_rows": [
+        9875,
+        211771,
+        151156,
+        15824,
+        72145,
+        216,
+        195214,
+        1715,
+        446196,
+        174296
+      ],
+      "groups": 112253,
+      "sha256": "90ca9eaaee794a8e39bd61d272c31b3723ea110380de1f7082b8be10d654a67c"
+    },
+    "train": {
+      "class_groups": [
+        49,
+        88565,
+        86713,
+        1166,
+        64396,
+        456,
+        61380,
+        281,
+        10829,
+        97727
+      ],
+      "class_rows": [
+        6643,
+        802811,
+        892945,
+        46741,
+        288531,
+        950,
+        455866,
+        900,
+        205154,
+        654389
+      ],
+      "groups": 411562,
+      "sha256": "8d0545aa94f0ee65246a140a6fa3d7ca040adff46a57c33d1ab1d7746a62be4c"
+    },
+    "validation": {
+      "class_groups": [
+        10,
+        16104,
+        15767,
+        213,
+        11709,
+        84,
+        11161,
+        52,
+        1970,
+        17769
+      ],
+      "class_rows": [
+        14,
+        178895,
+        102695,
+        624,
+        44260,
+        140,
+        93507,
+        409,
+        41663,
+        119828
+      ],
+      "groups": 74839,
+      "sha256": "290934c54898b5c17be6bce2277ae3df3de12e65b8cfac91d70806af2b09e78c"
+    }
+  }
+}
