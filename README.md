@@ -61,3 +61,15 @@ The new method uses a capped sample-count anchor, preserves conflicting-label
 group multiplicities, and selects checkpoints by validation macro F1 and
 low-FPR partial AUC. CPU simulations; development only, no quantum superiority
 or deployment claims. Local score/membership arrays stay outside Git.
+
+## v0.6 frozen independent-acquisition validation
+See [v0.6 protocol](docs/V06_PROTOCOL.md) for the focused literature update,
+source record, frozen 900-run matrix, matched controls, success criteria and
+limits. Download and extract the official NF-BoT-IoT-v2 CSV, then run:
+```powershell
+.\RUN_V06.ps1 -BotCsv "E:\path\to\NF-BoT-IoT-v2.csv"
+```
+The launcher runs tests, synthetic preflight, data qualification, the full
+campaign, archived-score audit, aggregate-only publication staging and local
+ZIP/hash. The 900 planned runs are not results; no previous datasets are
+trained again. Do not publish raw CSVs, score arrays, memberships or ZIPs.

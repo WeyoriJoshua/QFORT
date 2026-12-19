@@ -27,8 +27,8 @@ from .evaluation import scores,threshold,evaluate_views,ratio_se,TARGETS
 MODELS=("mlp","periodic","quantum","quantum_noent")
 
 
-def expected_count(profile):
-    return len(profile["seeds"])*len(MODELS)*len(METHODS)*len(SCENARIOS)
+def expected_count(profile, methods=METHODS):
+    return len(profile["seeds"])*len(MODELS)*len(methods)*len(SCENARIOS)
 
 
 def tensors(store,pairs,scaler):
@@ -58,18 +58,19 @@ def tune(kind,x,y,xv,yv,rare,classes,benign,seed,profile):
     return dict(selected=winner,trials=trials)
 
 
-def aggregate_states(states,base,counts,ev,method,cfg):
+def aggregate_states(states,base,counts,ev,method,cfg,aggregate_fn=aggregate):
     d,mask=flatten(states,base)
-    step,log=aggregate(d,mask,counts,ev,method,cfg)
-    return rebuild(base,step,method.startswith("qfort")),log
+    step,log=aggregate_fn(d,mask,counts,ev,method,cfg)
+    return rebuild(base,step,method.startswith("qfort") or method=="circular_fedavg"),log
 
 
-def representation(model,states,base,counts,xr,yr,xv,updated,log,method,cfg,classes):
+def representation(model,states,base,counts,xr,yr,xv,updated,log,method,cfg,classes,
+                   aggregate_fn=aggregate,reference_fn=reference_scores):
     if "theta" not in base:
         return None
     alternate=shifted(states)
-    ev=reference_scores(model,alternate,base,xr,yr,classes,method,cfg)
-    other,l2=aggregate_states(alternate,base,counts,ev,method,cfg)
+    ev=reference_fn(model,alternate,base,xr,yr,classes,method,cfg)
+    other,l2=aggregate_states(alternate,base,counts,ev,method,cfg,aggregate_fn)
     probe=xr if len(xr) else xv[:256]
     model.load_state_dict(updated);a=predict(model,probe)
     model.load_state_dict(other);b=predict(model,probe)
@@ -80,7 +81,8 @@ def representation(model,states,base,counts,xr,yr,xv,updated,log,method,cfg,clas
 
 
 def campaign(kind,method,seed,profile,spec,store,tuned,scaler,rare,target,
-             x,y,val,calibration,population,capped,config):
+             x,y,val,calibration,population,capped,config,aggregate_fn=aggregate,
+             reference_fn=reference_scores):
     name,pools,holders,ref,faults,fault=spec
     classes=len(store.classes);benign=store.classes.index("benign")
     xr,yr=tensors(store,ref,scaler) if len(ref) else (torch.empty((0,x.shape[1])),torch.empty(0,dtype=torch.long))
@@ -100,19 +102,20 @@ def campaign(kind,method,seed,profile,spec,store,tuned,scaler,rare,target,
             if i in faults:
                 state=perturb(state,base,seed,rnd,i,fault)
             states.append(state)
-        ev=reference_scores(model,states,base,xr,yr,classes,method,config)
-        new,log=aggregate_states(states,base,counts,ev,method,config)
+        ev=reference_fn(model,states,base,xr,yr,classes,method,config)
+        new,log=aggregate_states(states,base,counts,ev,method,config,aggregate_fn)
         weight=None if log["weights"] is None else np.asarray(log["weights"])
         scale=np.asarray(log["clip_scales"])
         terms=None if weight is None else np.asarray(log["contribution_norms"])
         row=dict(round=rnd+1,**log,
-                 reference_coverage=float(np.mean([e["coverage"] for e in ev])) if method not in {"fedavg","median"} else None,
+                 reference_coverage=float(np.mean([e["coverage"] for e in ev])) if method in {"reference","qfort","qfort_adaptive"} else None,
                  fault_weight=None if weight is None else float(weight[~honest].sum()),
                  fault_direct_norm=None if terms is None else float(terms[~honest].sum()),
                  support_suppression=None if weight is None or not denom else 1-float((weight*scale*honest)@shares)/denom)
         if rnd in (0,profile["rounds"]-1):
-            row["representation"]=representation(model,states,base,counts,xr,yr,xv,new,log,method,config,classes)
-            if method.startswith("qfort"):
+            row["representation"]=representation(model,states,base,counts,xr,yr,xv,new,log,method,config,classes,
+                                                     aggregate_fn,reference_fn)
+            if method in {"qfort","qfort_adaptive"}:
                 row["client_evidence"]=ev
         base=new;model.load_state_dict(base)
         v=validation_score(predict(model,xv),yv,rare,classes,benign)
@@ -191,27 +194,36 @@ def campaign(kind,method,seed,profile,spec,store,tuned,scaler,rare,target,
     return obj,evidence_arrays
 
 
-def run(args):
+def run(args, *, methods=METHODS, version=VERSION, profile_override=None,
+        profile_name="ambiguity_inclusive_development", holdout_seed=HOLDOUT_SEED,
+        interpretation="retrospectively motivated development, not independent confirmatory replication",
+        aggregate_fn=aggregate, reference_fn=reference_scores, protocol_metadata=None,
+        store_validator=None, show_metrics=True):
+    """Execute the frozen matched matrix; later protocols supply explicit controls."""
     torch.set_num_threads(1);torch.use_deterministic_algorithms(True)
-    profile=SMOKE if args.synthetic else PROFILE;cfg=Config()
+    profile=profile_override if profile_override is not None else (SMOKE if args.synthetic else PROFILE);cfg=Config()
     store,source=(synthetic_store(),{"dataset":"synthetic"}) if args.synthetic else load_store(args.dataset)
-    splits=outer_split(store)
+    if store_validator is not None and not args.synthetic:
+        store_validator(store,source)
+    splits=outer_split(store,seed=holdout_seed)
     for seed in profile["seeds"]:
         seed_design(store,splits,seed,profile)
-    cal_ids,cw,cc,cp,ca=population_sample(store,splits["calibration"],profile["population_cap"],HOLDOUT_SEED+900)
-    test_ids,tw,tc,tp,ta=population_sample(store,splits["test"],profile["population_cap"],HOLDOUT_SEED+901)
-    capped_ids=class_pairs(store,splits["test"],profile["caps"]["test"],HOLDOUT_SEED+902)
+    cal_ids,cw,cc,cp,ca=population_sample(store,splits["calibration"],profile["population_cap"],holdout_seed+900)
+    test_ids,tw,tc,tp,ta=population_sample(store,splits["test"],profile["population_cap"],holdout_seed+901)
+    capped_ids=class_pairs(store,splits["test"],profile["caps"]["test"],holdout_seed+902)
     nlabels=np.count_nonzero(store.hist[test_ids[:,0]],axis=1);ambiguous=nlabels>1
     group_w=1/(nlabels*tp)
     if run_git("status","--porcelain","--untracked-files=no"):
         raise ValueError("Commit tracked changes before training")
-    manifest=dict(version=VERSION,commit=commit(),profile="smoke" if args.synthetic else "ambiguity_inclusive_development",
-        source=source,configuration=profile,holdout_seed=HOLDOUT_SEED,aggregation=asdict(cfg),max_blend=MAX_BLEND,
+    manifest=dict(version=version,commit=commit(),profile="smoke" if args.synthetic else profile_name,
+        source=source,configuration=profile,holdout_seed=holdout_seed,aggregation=asdict(cfg),max_blend=MAX_BLEND,
         radius_rule="all_norm_median",fpr_targets=list(TARGETS),selection_rule="0.5_macro_f1+0.5_standardized_partial_auc_0.05",
         device="cpu",python=platform.python_version(),torch=torch.__version__,numpy=np.__version__,pandas=pd.__version__,
         sklearn=package_version("scikit-learn"),pennylane=package_version("pennylane"),platform=platform.platform(),
-        expected_runs=expected_count(profile),publication_eligible=False,
-        interpretation="retrospectively motivated development, not independent confirmatory replication")
+        expected_runs=expected_count(profile,methods),publication_eligible=False,
+        interpretation=interpretation)
+    if protocol_metadata is not None:
+        manifest["protocol"]=protocol_metadata
     manifest=json.loads(json.dumps(manifest));out=Path(args.out).resolve()
     if out.exists():
         if not args.resume or read_json(out/"manifest.json")!=manifest:
@@ -249,7 +261,7 @@ def run(args):
                     reference_support=np.bincount(ref[:,1],minlength=len(store.classes)).tolist(),
                     client_counts=[np.bincount(y[p].numpy(),minlength=len(store.classes)).tolist() for p in pools]))
                 atomic_npz(cell/"partition.npz",reference=ref,**{f"client_{i}":p for i,p in enumerate(pools)})
-                for method in METHODS:
+                for method in methods:
                     key=(seed,name,kind,method);path=cell/f"{kind}_{method}.json";pred_path=cell/f"{kind}_{method}_predictions.npz"
                     if path.exists():
                         obj=read_json(path);r=obj["result"]
@@ -259,11 +271,13 @@ def run(args):
                             raise ValueError("Invalid completed checkpoint")
                     else:
                         obj,arrays=campaign(kind,method,seed,profile,spec,store,tuned,scaler,rare,target,x,y,(xv,yv),
-                            (xc,yc.numpy(),cw,cc,cp),(xt,yt.numpy(),tw,tc,tp,group_w,ambiguous),cap,cfg)
+                            (xc,yc.numpy(),cw,cc,cp),(xt,yt.numpy(),tw,tc,tp,group_w,ambiguous),cap,cfg,
+                            aggregate_fn,reference_fn)
                         atomic_npz(pred_path,**arrays);obj["prediction_sha256"]=digest(pred_path)
-                        write_json(path,obj);r=obj["result"];print(json.dumps(r,allow_nan=False),flush=True)
+                        write_json(path,obj);r=obj["result"]
+                        print(json.dumps(r,allow_nan=False) if show_metrics else f"Completed {key}",flush=True)
                     results.append(r);keys.append(key)
-    if len(keys)!=expected_count(profile) or len(set(keys))!=len(keys):
+    if len(keys)!=expected_count(profile,methods) or len(set(keys))!=len(keys):
         raise ArithmeticError("Incomplete matrix")
     frame=pd.DataFrame(results);frame.to_csv(out/"metrics.csv",index=False,lineterminator="\n")
     fields=["macro_f1","mcc","rare_recall","population_macro_f1","population_mcc","population_rare_recall",
@@ -276,7 +290,7 @@ def run(args):
     # Paired against each contemporaneous control; aggregate first within seed.
     pair_keys=["seed","scenario","model"];new=frame[frame.method=="qfort_adaptive"][pair_keys+fields]
     paired=[]
-    for method in METHODS:
+    for method in methods:
         if method=="qfort_adaptive":continue
         base=frame[frame.method==method][pair_keys+fields]
         p=new.merge(base,on=pair_keys,suffixes=("_adaptive","_control"),validate="one_to_one")

@@ -48,12 +48,12 @@ def npz(path):
         return {k:f[k] for k in f.files}
 
 
-def audit_run(root):
+def audit_run(root, *, version="0.5.0", methods=METHODS, extra_round_check=None):
     root=Path(root);verify(root)
     m=read_json(root/"manifest.json");c=read_json(root/"completion.json")
-    require(m["version"]=="0.5.0" and not c["publication_eligible"],"Version/publication flag")
+    require(m["version"]==version and not c["publication_eligible"],"Version/publication flag")
     seeds=m["configuration"]["seeds"];nclients=m["configuration"]["clients"];rounds=m["configuration"]["rounds"]
-    expected=set(itertools.product(seeds,SCENARIOS,MODELS,METHODS))
+    expected=set(itertools.product(seeds,SCENARIOS,MODELS,methods))
     require(c["runs"]==m["expected_runs"]==len(expected) and c["rounds"]==len(expected)*rounds,"Completion counts")
     data=read_json(root/"data_audit.json");hold=read_json(root/"holdout_audit.json")
     classes=sorted(data["class_rows"]);k=len(classes);benign=classes.index("benign")
@@ -123,6 +123,8 @@ def audit_run(root):
             close(r["zero_step_rate"],np.mean([v["zero_step"] for v in tr]),"Zero-step rate")
             for v in tr:
                 count+=1
+                if extra_round_check is not None:
+                    extra_round_check(method,v,client_counts)
                 if not method.startswith("qfort"):continue
                 bounded+=1;w=np.asarray(v["weights"]);norm=np.asarray(v["raw_norms"]);cl=np.asarray(v["clip_scales"])
                 cap=min(1.,2/nclients);radius=float(np.clip(2*np.median(norm),.05,2))

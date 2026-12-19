@@ -25,5 +25,15 @@
     "rows": 18893708,
     "ancestry": "CSE-CIC-IDS2018",
     "sha256": null
+  },
+  "nf_bot_v2": {
+    "publisher": "University of Queensland",
+    "record": "https://rdm.uq.edu.au/files/b97fa3c0-ef9c-11ed-8007-832d3bc76ba8",
+    "overview": "https://staff.itee.uq.edu.au/marius/NIDS_datasets/",
+    "filename": "NF-BoT-IoT-v2.csv",
+    "rows": 37763497,
+    "ancestry": "BoT-IoT",
+    "sha256": null,
+    "doi": "10.48610/ec73920"
   }
 }
