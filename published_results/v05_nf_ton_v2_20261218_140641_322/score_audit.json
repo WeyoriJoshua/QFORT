@@ -1,0 +1,10 @@
+{
+  "bounded_rounds": 5000,
+  "partitions": 25,
+  "publication_eligible": false,
+  "reconstructed_thresholds": 1000,
+  "rounds": 12500,
+  "runs": 500,
+  "status": "PASS archived score and membership consistency; no retraining reproduction",
+  "verified_files": 1090
+}

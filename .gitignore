@@ -14,3 +14,8 @@ results/**/checkpoints/
 
 /artifacts/
 /data/downloads/
+
+# Downloaded datasets and archives
+/data/*_MOHANAD_A4706/
+/data/*.zip
+/published_results/*.zip

@@ -1,0 +1,38 @@
+[
+  {
+    "depth": 1,
+    "gradient_error": 4.440892098500626e-16,
+    "nonzero_theta_gradients": 4,
+    "periodic_error": 4.440892098500626e-16,
+    "qubits": 2,
+    "theta_parameters": 4,
+    "value_error": 1.1102230246251565e-16
+  },
+  {
+    "depth": 2,
+    "gradient_error": 6.661338147750939e-16,
+    "nonzero_theta_gradients": 16,
+    "periodic_error": 2.7755575615628914e-16,
+    "qubits": 4,
+    "theta_parameters": 16,
+    "value_error": 1.3877787807814457e-16
+  },
+  {
+    "depth": 2,
+    "gradient_error": 1.4432899320127035e-15,
+    "nonzero_theta_gradients": 24,
+    "periodic_error": 4.440892098500626e-16,
+    "qubits": 6,
+    "theta_parameters": 24,
+    "value_error": 3.885780586188048e-16
+  },
+  {
+    "depth": 1,
+    "gradient_error": 1.5543122344752192e-15,
+    "nonzero_theta_gradients": 16,
+    "periodic_error": 2.220446049250313e-16,
+    "qubits": 8,
+    "theta_parameters": 16,
+    "value_error": 5.551115123125783e-16
+  }
+]

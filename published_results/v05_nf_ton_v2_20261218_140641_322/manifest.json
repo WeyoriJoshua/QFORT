@@ -1,0 +1,69 @@
+{
+  "aggregation": {
+    "cap_multiplier": 2.0,
+    "loss_cap": 2.0,
+    "prior_groups": 10.0,
+    "radius_ceiling": 2.0,
+    "radius_floor": 0.05,
+    "radius_multiplier": 2.0,
+    "temperature": 3.0,
+    "uniform_mix": 0.25
+  },
+  "commit": "5504349ae794cb09cc22cbc8d21a1f4ff31efa7c",
+  "configuration": {
+    "caps": {
+      "reference": 300,
+      "test": 300,
+      "train": 1200,
+      "validation": 300
+    },
+    "central_epochs": 20,
+    "clients": 10,
+    "epochs": 1,
+    "population_cap": 2048,
+    "rounds": 25,
+    "seeds": [
+      101,
+      103,
+      107,
+      109,
+      113
+    ]
+  },
+  "device": "cpu",
+  "expected_runs": 500,
+  "fpr_targets": [
+    0.01,
+    0.05
+  ],
+  "holdout_seed": 202702,
+  "interpretation": "retrospectively motivated development, not independent confirmatory replication",
+  "max_blend": 0.5,
+  "numpy": "1.26.4",
+  "pandas": "2.2.3",
+  "pennylane": "0.40.0",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "profile": "ambiguity_inclusive_development",
+  "publication_eligible": false,
+  "python": "3.11.9",
+  "radius_rule": "all_norm_median",
+  "selection_rule": "0.5_macro_f1+0.5_standardized_partial_auc_0.05",
+  "sklearn": "1.5.2",
+  "source": {
+    "ancestry": "ToN-IoT",
+    "dataset": "nf_ton_v2",
+    "expected_sha256": null,
+    "filename": "NF-ToN-IoT-v2.csv",
+    "hash_status": "local_fingerprint_only",
+    "imported_at": "2026-12-17T06:06:40.142965+00:00",
+    "observed_sha256": "7751fb955ca50a2c113ec455eddd39ca23fcfa99eb1ab488c4526c43c2a20081",
+    "overview": "https://staff.itee.uq.edu.au/marius/NIDS_datasets/",
+    "publisher": "University of Queensland",
+    "record": "https://rdm.uq.edu.au/files/a4ad7080-ef9c-11ed-a964-b70596e96ad5",
+    "rows": 16940496,
+    "rows_observed": 16940496,
+    "sha256": null
+  },
+  "torch": "2.5.1+cpu",
+  "version": "0.5.0"
+}
