@@ -1,0 +1,265 @@
+{
+  "calibration": {
+    "audit": [
+      {
+        "certainty_groups": 1233,
+        "exact": true,
+        "ht_estimated_rows": 12237.0,
+        "label": "benign",
+        "population_groups": 1233,
+        "population_rows": 12237,
+        "selected_groups": 1233,
+        "weighted_rows": 12237.0
+      },
+      {
+        "certainty_groups": 783,
+        "exact": true,
+        "ht_estimated_rows": 1738661.0,
+        "label": "ddos",
+        "population_groups": 783,
+        "population_rows": 1738661,
+        "selected_groups": 783,
+        "weighted_rows": 1738661.0
+      },
+      {
+        "certainty_groups": 1614,
+        "exact": true,
+        "ht_estimated_rows": 1616199.0,
+        "label": "dos",
+        "population_groups": 1614,
+        "population_rows": 1616199,
+        "selected_groups": 1614,
+        "weighted_rows": 1616199.0
+      },
+      {
+        "certainty_groups": 1707,
+        "exact": true,
+        "ht_estimated_rows": 255977.0,
+        "label": "reconnaissance",
+        "population_groups": 1707,
+        "population_rows": 255977,
+        "selected_groups": 1707,
+        "weighted_rows": 255977.0
+      },
+      {
+        "certainty_groups": 70,
+        "exact": true,
+        "ht_estimated_rows": 175.0,
+        "label": "theft",
+        "population_groups": 70,
+        "population_rows": 175,
+        "selected_groups": 70,
+        "weighted_rows": 175.0
+      }
+    ],
+    "selected_sha256": "5604d2c74ca75b639eb929874e88a5cb48061f6f7a5fa67947e06a91455e20da"
+  },
+  "capped_test_sha256": "2ef3211f34511bc7825c50472b02479c86b7ba1544c0f6a3376f311d34eb6591",
+  "population_test": {
+    "audit": [
+      {
+        "certainty_groups": 1849,
+        "exact": true,
+        "ht_estimated_rows": 19593.0,
+        "label": "benign",
+        "population_groups": 1849,
+        "population_rows": 19593,
+        "selected_groups": 1849,
+        "weighted_rows": 19593.0
+      },
+      {
+        "certainty_groups": 1164,
+        "exact": true,
+        "ht_estimated_rows": 2703573.0,
+        "label": "ddos",
+        "population_groups": 1164,
+        "population_rows": 2703573,
+        "selected_groups": 1164,
+        "weighted_rows": 2703573.0
+      },
+      {
+        "certainty_groups": 2360,
+        "exact": true,
+        "ht_estimated_rows": 2478104.0,
+        "label": "dos",
+        "population_groups": 2360,
+        "population_rows": 2478104,
+        "selected_groups": 2360,
+        "weighted_rows": 2478104.0
+      },
+      {
+        "certainty_groups": 2534,
+        "exact": true,
+        "ht_estimated_rows": 390030.0,
+        "label": "reconnaissance",
+        "population_groups": 2534,
+        "population_rows": 390030,
+        "selected_groups": 2534,
+        "weighted_rows": 390030.0
+      },
+      {
+        "certainty_groups": 110,
+        "exact": true,
+        "ht_estimated_rows": 331.0,
+        "label": "theft",
+        "population_groups": 110,
+        "population_rows": 331,
+        "selected_groups": 110,
+        "weighted_rows": 331.0
+      }
+    ],
+    "selected_sha256": "f486d36a9c22324229cdf8f2ffd84a7f0760413ae3d3b4da26c88e29cf3e9d1c"
+  },
+  "splits": {
+    "calibration": {
+      "ambiguous_groups": 354,
+      "ambiguous_rows": 311893,
+      "class_groups": {
+        "benign": 1233,
+        "ddos": 783,
+        "dos": 1614,
+        "reconnaissance": 1707,
+        "theft": 70
+      },
+      "class_rows": {
+        "benign": 12237,
+        "ddos": 1738661,
+        "dos": 1616199,
+        "reconnaissance": 255977,
+        "theft": 175
+      },
+      "conflicting_class_rows": {
+        "benign": 2913,
+        "ddos": 31656,
+        "dos": 138210,
+        "reconnaissance": 139097,
+        "theft": 17
+      },
+      "empirical_binary_accuracy_ceiling": 0.9999337611077792,
+      "empirical_multiclass_accuracy_ceiling": 0.9922362498409577,
+      "groups": 5042,
+      "rows": 3623249,
+      "sha256": "fe75ae9b170cbbacdde16577483d144085e64f056c40efcb15dc8afa8c8e66b6"
+    },
+    "reference": {
+      "ambiguous_groups": 364,
+      "ambiguous_rows": 388827,
+      "class_groups": {
+        "benign": 1231,
+        "ddos": 799,
+        "dos": 1631,
+        "reconnaissance": 1695,
+        "theft": 71
+      },
+      "class_rows": {
+        "benign": 12248,
+        "ddos": 1745297,
+        "dos": 1619919,
+        "reconnaissance": 255680,
+        "theft": 172
+      },
+      "conflicting_class_rows": {
+        "benign": 3971,
+        "ddos": 92508,
+        "dos": 92290,
+        "reconnaissance": 200032,
+        "theft": 26
+      },
+      "empirical_binary_accuracy_ceiling": 0.9999273391029021,
+      "empirical_multiclass_accuracy_ceiling": 0.9918217958470995,
+      "groups": 5044,
+      "rows": 3633316,
+      "sha256": "6d0daefcb1af55b96ab27de56e02b894792a4533312f7bd1a304a224e830e2b5"
+    },
+    "test": {
+      "ambiguous_groups": 431,
+      "ambiguous_rows": 384990,
+      "class_groups": {
+        "benign": 1849,
+        "ddos": 1164,
+        "dos": 2360,
+        "reconnaissance": 2534,
+        "theft": 110
+      },
+      "class_rows": {
+        "benign": 19593,
+        "ddos": 2703573,
+        "dos": 2478104,
+        "reconnaissance": 390030,
+        "theft": 331
+      },
+      "conflicting_class_rows": {
+        "benign": 6382,
+        "ddos": 96483,
+        "dos": 107259,
+        "reconnaissance": 174844,
+        "theft": 22
+      },
+      "empirical_binary_accuracy_ceiling": 0.9999282856826568,
+      "empirical_multiclass_accuracy_ceiling": 0.9948946917276908,
+      "groups": 7564,
+      "rows": 5591631,
+      "sha256": "3869c3741eeae8e80e3408e900c8dbfcc8435f149c03a98ae11921adb9b53776"
+    },
+    "train": {
+      "ambiguous_groups": 1128,
+      "ambiguous_rows": 354630,
+      "class_groups": {
+        "benign": 6792,
+        "ddos": 4060,
+        "dos": 8304,
+        "reconnaissance": 9340,
+        "theft": 381
+      },
+      "class_rows": {
+        "benign": 78724,
+        "ddos": 10398397,
+        "dos": 9333827,
+        "reconnaissance": 1463081,
+        "theft": 1586
+      },
+      "conflicting_class_rows": {
+        "benign": 24643,
+        "ddos": 89834,
+        "dos": 143799,
+        "reconnaissance": 95202,
+        "theft": 1152
+      },
+      "empirical_binary_accuracy_ceiling": 0.9999540318810995,
+      "empirical_multiclass_accuracy_ceiling": 0.9979682843480671,
+      "groups": 27720,
+      "rows": 21275615,
+      "sha256": "97192ab2b6bfdec0fef2e9076eef44d4907910ebadbee869fbcbe87b901a50f8"
+    },
+    "validation": {
+      "ambiguous_groups": 391,
+      "ambiguous_rows": 360372,
+      "class_groups": {
+        "benign": 1235,
+        "ddos": 798,
+        "dos": 1648,
+        "reconnaissance": 1701,
+        "theft": 67
+      },
+      "class_rows": {
+        "benign": 12235,
+        "ddos": 1745919,
+        "dos": 1625134,
+        "reconnaissance": 256231,
+        "theft": 167
+      },
+      "conflicting_class_rows": {
+        "benign": 3555,
+        "ddos": 44609,
+        "dos": 119370,
+        "reconnaissance": 192822,
+        "theft": 16
+      },
+      "empirical_binary_accuracy_ceiling": 0.9999249935296616,
+      "empirical_multiclass_accuracy_ceiling": 0.9918481978939941,
+      "groups": 5045,
+      "rows": 3639686,
+      "sha256": "2585073493232a9c8f986b1a4cd8c12c79129bfaace7bf7de810616f194cfab6"
+    }
+  }
+}

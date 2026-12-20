@@ -1,0 +1,51 @@
+{
+  "ambiguous_groups": 2668,
+  "ambiguous_rows": 1800712,
+  "class_groups": {
+    "benign": 12340,
+    "ddos": 7604,
+    "dos": 15557,
+    "reconnaissance": 16977,
+    "theft": 699
+  },
+  "class_rows": {
+    "benign": 135037,
+    "ddos": 18331847,
+    "dos": 16673183,
+    "reconnaissance": 2620999,
+    "theft": 2431
+  },
+  "conflicting_class_rows": {
+    "benign": 41464,
+    "ddos": 355090,
+    "dos": 600928,
+    "reconnaissance": 801997,
+    "theft": 1233
+  },
+  "empirical_binary_accuracy_ceiling": 0.9999429078297489,
+  "empirical_multiclass_accuracy_ceiling": 0.9957819849152212,
+  "features": [
+    "PROTOCOL",
+    "L7_PROTO",
+    "IN_BYTES",
+    "OUT_BYTES",
+    "IN_PKTS",
+    "OUT_PKTS",
+    "TCP_FLAGS",
+    "CLIENT_TCP_FLAGS",
+    "SERVER_TCP_FLAGS",
+    "FLOW_DURATION_MILLISECONDS",
+    "MIN_TTL",
+    "MAX_TTL",
+    "LONGEST_FLOW_PKT",
+    "SHORTEST_FLOW_PKT",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN"
+  ],
+  "group_order": "float64_le_blob_v1",
+  "groups": 50415,
+  "raw_rows": 37763497,
+  "rows": 37763497,
+  "source_sha256": "a94465c84ee393609db43464bc48bf84d01d1a68d1fe5b858071bf935d2e7a1b",
+  "v04_accounting_crosscheck": "previous local cache unavailable"
+}

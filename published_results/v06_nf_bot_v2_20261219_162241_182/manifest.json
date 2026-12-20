@@ -1,0 +1,111 @@
+{
+  "aggregation": {
+    "cap_multiplier": 2.0,
+    "loss_cap": 2.0,
+    "prior_groups": 10.0,
+    "radius_ceiling": 2.0,
+    "radius_floor": 0.05,
+    "radius_multiplier": 2.0,
+    "temperature": 3.0,
+    "uniform_mix": 0.25
+  },
+  "commit": "160dbdf133bc22e835bcfd491d6be6b20d980141",
+  "configuration": {
+    "caps": {
+      "reference": 300,
+      "test": 300,
+      "train": 1200,
+      "validation": 300
+    },
+    "central_epochs": 20,
+    "clients": 10,
+    "epochs": 1,
+    "population_cap": 4096,
+    "rounds": 25,
+    "seeds": [
+      101,
+      103,
+      107,
+      109,
+      113
+    ]
+  },
+  "device": "cpu",
+  "expected_runs": 900,
+  "fpr_targets": [
+    0.01,
+    0.05
+  ],
+  "holdout_seed": 202703,
+  "interpretation": "Descriptive confirmation on one unseen acquisition corpus; simulated clients and shared holdout.",
+  "max_blend": 0.5,
+  "numpy": "1.26.4",
+  "pandas": "2.2.3",
+  "pennylane": "0.40.0",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "profile": "out_of_development_acquisition",
+  "protocol": {
+    "attack_prior_sensitivity": [
+      0.01,
+      0.1,
+      0.5
+    ],
+    "geomedian_eps": 1e-08,
+    "geomedian_steps": 100,
+    "id": "qfort-v06-bot-frozen-20261219",
+    "interpretation": "Descriptive confirmation on one unseen acquisition corpus; simulated clients and shared holdout.",
+    "methods": [
+      "fedavg",
+      "median",
+      "reference",
+      "qfort",
+      "qfort_adaptive",
+      "trimmed_40",
+      "geomedian",
+      "circular_fedavg",
+      "qfort_anchor"
+    ],
+    "models": [
+      "mlp",
+      "periodic",
+      "quantum",
+      "quantum_noent"
+    ],
+    "operational_gate": {
+      "fpr": 0.01,
+      "rare_recall": 0.5,
+      "tpr": 0.8
+    },
+    "scenarios": [
+      "non_iid_clean",
+      "concentrated_clean",
+      "concentrated_missing",
+      "reverse_missing",
+      "noise_40_missing"
+    ],
+    "trim_fraction_per_tail": 0.4
+  },
+  "publication_eligible": false,
+  "python": "3.11.9",
+  "radius_rule": "all_norm_median",
+  "selection_rule": "0.5_macro_f1+0.5_standardized_partial_auc_0.05",
+  "sklearn": "1.5.2",
+  "source": {
+    "ancestry": "BoT-IoT",
+    "dataset": "nf_bot_v2",
+    "doi": "10.48610/ec73920",
+    "expected_sha256": null,
+    "filename": "NF-BoT-IoT-v2.csv",
+    "hash_status": "local_fingerprint_only",
+    "imported_at": "2026-12-19T16:24:09.975833+00:00",
+    "observed_sha256": "a94465c84ee393609db43464bc48bf84d01d1a68d1fe5b858071bf935d2e7a1b",
+    "overview": "https://staff.itee.uq.edu.au/marius/NIDS_datasets/",
+    "publisher": "University of Queensland",
+    "record": "https://rdm.uq.edu.au/files/b97fa3c0-ef9c-11ed-8007-832d3bc76ba8",
+    "rows": 37763497,
+    "rows_observed": 37763497,
+    "sha256": null
+  },
+  "torch": "2.5.1+cpu",
+  "version": "0.6.0"
+}

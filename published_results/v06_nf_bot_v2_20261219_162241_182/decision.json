@@ -1,0 +1,93 @@
+{
+  "gate": {
+    "fpr": 0.01,
+    "rare_recall": 0.5,
+    "tpr": 0.8
+  },
+  "independent_sources": 1,
+  "interpretation": "Descriptive shared-holdout results. No automatic superiority, deployment, or publication claims.",
+  "method_results": [
+    {
+      "cells": 100,
+      "compliant": 57,
+      "joint_gate_passes": 0,
+      "mean_actual_fpr": 0.009374266319603941,
+      "mean_rare_recall": 0.15271039949370782,
+      "mean_tpr": 0.2899273102588317,
+      "method": "circular_fedavg"
+    },
+    {
+      "cells": 100,
+      "compliant": 60,
+      "joint_gate_passes": 0,
+      "mean_actual_fpr": 0.008757719593732456,
+      "mean_rare_recall": 0.15679827618642805,
+      "mean_tpr": 0.2752490471170512,
+      "method": "fedavg"
+    },
+    {
+      "cells": 100,
+      "compliant": 92,
+      "joint_gate_passes": 0,
+      "mean_actual_fpr": 0.0051610268973613024,
+      "mean_rare_recall": 0.06231309696100303,
+      "mean_tpr": 0.17917001822313489,
+      "method": "geomedian"
+    },
+    {
+      "cells": 100,
+      "compliant": 97,
+      "joint_gate_passes": 0,
+      "mean_actual_fpr": 0.0029229826979023125,
+      "mean_rare_recall": 0.06646842704835054,
+      "mean_tpr": 0.1479564586601886,
+      "method": "median"
+    },
+    {
+      "cells": 100,
+      "compliant": 94,
+      "joint_gate_passes": 0,
+      "mean_actual_fpr": 0.0032205379472260496,
+      "mean_rare_recall": 0.09930001931929627,
+      "mean_tpr": 0.18406992917133735,
+      "method": "qfort"
+    },
+    {
+      "cells": 100,
+      "compliant": 93,
+      "joint_gate_passes": 0,
+      "mean_actual_fpr": 0.004459245648956259,
+      "mean_rare_recall": 0.11102427879939364,
+      "mean_tpr": 0.17379496335093195,
+      "method": "qfort_adaptive"
+    },
+    {
+      "cells": 100,
+      "compliant": 84,
+      "joint_gate_passes": 0,
+      "mean_actual_fpr": 0.00468279487572092,
+      "mean_rare_recall": 0.11081137765550673,
+      "mean_tpr": 0.19751609913643806,
+      "method": "qfort_anchor"
+    },
+    {
+      "cells": 100,
+      "compliant": 66,
+      "joint_gate_passes": 0,
+      "mean_actual_fpr": 0.0058485173276170066,
+      "mean_rare_recall": 0.18906570710065046,
+      "mean_tpr": 0.2943815476491725,
+      "method": "reference"
+    },
+    {
+      "cells": 100,
+      "compliant": 97,
+      "joint_gate_passes": 0,
+      "mean_actual_fpr": 0.0029229826979023125,
+      "mean_rare_recall": 0.06646842704835054,
+      "mean_tpr": 0.1479564586601886,
+      "method": "trimmed_40"
+    }
+  ],
+  "publication_eligible": false
+}
