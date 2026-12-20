@@ -171,10 +171,87 @@ def check_versions(python, root):
     return found
 
 
+GIB = 1024**3
+STORAGE_RESERVE = 12 * GIB
+
+
+def storage_floor(source_sizes, storage_efficient=False):
+    """Conservative planning floor; only one source copy lives in compact mode."""
+    sizes = list(source_sizes)
+    if not sizes or any(size <= 0 for size in sizes):
+        raise ValueError("Expected nonempty source CSVs")
+    return 2 * (max(sizes) if storage_efficient else sum(sizes)) + STORAGE_RESERVE
+
+
+def require_space(location, required, label):
+    free = shutil.disk_usage(location).free
+    print(f"{label}: {free/GIB:.2f} GiB free; minimum allowance {required/GIB:.2f} GiB", flush=True)
+    if free < required:
+        raise RuntimeError(f"{label}: insufficient free space; need {required/GIB:.2f} GiB, "
+                           f"have {free/GIB:.2f} GiB. No scientific settings changed.")
+
+
+def active_storage_floor(source, copied):
+    # Existing verified staged bytes are already reflected in available space.
+    size = source.stat().st_size
+    return 2 * size + STORAGE_RESERVE - (size if copied.is_file() else 0)
+
+
+def completed_record(candidate, raw, spec, report):
+    """Mark a dataset only after its sealed run, audit and comparison succeeded."""
+    manifest = json.loads((raw / "manifest.json").read_text(encoding="utf-8"))
+    run_manifest = json.loads((candidate / "manifest.json").read_text(encoding="utf-8"))
+    if (manifest["observed_sha256"] != spec["csv_hash"] or
+            run_manifest["source"]["observed_sha256"] != spec["csv_hash"] or
+            report["cells"] != spec["runs"] or report["rounds"] != spec["runs"] * 25 or
+            report["numeric_status"] not in ("PASS", "DISCREPANCY")):
+        raise ValueError("Cannot mark completed run: source or comparison scope mismatch")
+    return {"source_sha256": spec["csv_hash"],
+            "import_manifest_sha256": sha256(raw / "manifest.json"),
+            "candidate_inventory_sha256": sha256(candidate / "sha256.json"),
+            "cells": report["cells"], "rounds": report["rounds"]}
+
+
+def check_completion(marker, candidate, raw, spec):
+    """Do not treat a marker alone as training evidence; the audit and comparison rerun."""
+    record = json.loads(marker.read_text(encoding="utf-8"))
+    expected = {"source_sha256": spec["csv_hash"],
+                "import_manifest_sha256": sha256(raw / "manifest.json"),
+                "candidate_inventory_sha256": sha256(candidate / "sha256.json"),
+                "cells": spec["runs"], "rounds": spec["runs"] * 25}
+    if record != expected:
+        raise ValueError("Completed dataset marker mismatch; preserve the workspace for review")
+
+
+def release_staged_csv(work, raw, source, spec):
+    """Remove ONLY a verified, redundant CSV copy in the clean worktree.
+
+    The original source, all caches, import manifests, audits and run outputs stay.
+    Never unlink a symlink, junction-resolved path, hardlink or unexpected file.
+    """
+    target = raw / spec["csv"]
+    if not target.exists():
+        if target.is_symlink():
+            raise ValueError("Unexpected broken link at staged CSV")
+        return
+    if (not target.is_file() or target.is_symlink() or target.resolve() != target.absolute()
+            or work.resolve() not in target.resolve().parents
+            or target.samefile(source) or target.stat().st_nlink != 1):
+        raise ValueError("Refusing to remove an unsafe or non-independent staged CSV")
+    if sha256(target) != spec["csv_hash"] or sha256(source) != spec["csv_hash"]:
+        raise ValueError("Refusing to release copy: source/copy fingerprint mismatch")
+    released = target.stat().st_size
+    target.unlink()
+    print(f"Released verified redundant CSV copy ({released/GIB:.2f} GiB); original preserved: {source}",
+          flush=True)
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--workspace",type=Path,help="Fresh sibling folder; use --resume to resume same path.")
     p.add_argument("--resume",action="store_true")
+    p.add_argument("--storage-efficient",action="store_true",
+                   help="Stage one dataset at a time; release only the verified redundant CSV copy after audit/comparison. Retains all runs and caches.")
     p.add_argument("--archive-dir",type=Path)
     p.add_argument("--cic-csv",type=Path)
     p.add_argument("--ton-csv",type=Path)
@@ -195,12 +272,16 @@ def main():
         p.error("Reproduction workspace must be outside the original repository.")
     if args.resume and not args.workspace:
         p.error("--resume requires the exact prior --workspace path.")
-    csv_bytes=sum(x[0].stat().st_size for x in inputs.values())
-    # Copied input bytes + cache/SQLite temporary and archive space. Conservative
-    # planning floor, not an exact capacity prediction.
+    sizes = [source.stat().st_size for source, _ in inputs.values()]
+    # Full mode reserves all simultaneous copies; storage-efficient mode reserves
+    # the peak single-source copy plus the identical conservative margin.
     disk_root=work if work.exists() else work.parent
-    if not args.resume and shutil.disk_usage(disk_root).free < csv_bytes*2 + 12*1024**3:
-        p.error("Insufficient conservative free-space allowance (twice source CSV bytes + 12 GiB).")
+    if not args.resume:
+        try:
+            require_space(disk_root, storage_floor(sizes, args.storage_efficient),
+                          "Storage-efficient preflight" if args.storage_efficient else "Full-storage preflight")
+        except RuntimeError as exc:
+            p.error(str(exc))
     print("Independent workspace:",work,flush=True)
     if not args.resume:
         work.mkdir(parents=True,exist_ok=False)
@@ -215,6 +296,8 @@ def main():
                 "host_system":platform.system(),"host_release":platform.release(),"machine":platform.machine(),
                 "processor":platform.processor(),"operator_note":"Clean environment on executing machine; independent operator and hardware not verified.",
                 "publication_eligible":False}
+    if args.storage_efficient:
+        provenance["storage_strategy"] = "sequential_verified_copy_release"
     plan=work/"plan.json"
     if args.resume:
         if json.loads(plan.read_text(encoding="utf-8"))!=provenance:
@@ -276,18 +359,26 @@ def main():
         source,archive=inputs[name]
         spec=SOURCES[name];version=spec["version"];root=roots[version]
         raw=root/"data"/"raw"/name
-        if not (raw/"manifest.json").exists():
-            # Supplied hash is the prior experiment's observed digest, not publisher authentication.
-            run([py,"-m","qfort.data","import","--dataset",name,"--file",source,"--sha256",spec["csv_hash"]],
-                root,f"{name}_training.log")
-        run([py,"-m","qfort.data","verify","--dataset",name],root,f"{name}_training.log")
-        if sha256(raw/spec["csv"])!=spec["csv_hash"]:
-            raise ValueError("Imported source fingerprint mismatch.")
         candidate=work/"runs"/name
-        candidate.parent.mkdir(exist_ok=True)
-        cmd=[py,"-m",f"qfort.{version}.runner","--dataset",name,"--out",candidate]
-        if candidate.exists():cmd.append("--resume")
-        run(cmd,root,f"{name}_training.log")
+        completion=work/"storage_completed"/f"{name}.json"
+        finished=args.storage_efficient and completion.is_file()
+        if finished:
+            check_completion(completion,candidate,raw,spec)
+            print(f"{name}: previously completed sealed training; repeating audit/comparison only.",flush=True)
+        else:
+            if args.storage_efficient:
+                require_space(work,active_storage_floor(source,raw/spec["csv"]),f"{name} staging preflight")
+            if not (raw/"manifest.json").exists():
+                # Supplied hash is the prior experiment's observed digest, not publisher authentication.
+                run([py,"-m","qfort.data","import","--dataset",name,"--file",source,"--sha256",spec["csv_hash"]],
+                    root,f"{name}_training.log")
+            run([py,"-m","qfort.data","verify","--dataset",name],root,f"{name}_training.log")
+            if sha256(raw/spec["csv"])!=spec["csv_hash"]:
+                raise ValueError("Imported source fingerprint mismatch.")
+            candidate.parent.mkdir(exist_ok=True)
+            cmd=[py,"-m",f"qfort.{version}.runner","--dataset",name,"--out",candidate]
+            if candidate.exists():cmd.append("--resume")
+            run(cmd,root,f"{name}_training.log")
         cmd=[py,"-m",f"qfort.{version}.audit","--run",candidate]
         if version=="v06":cmd+=["--out",work/"score_audits"/name]
         run(cmd,root,f"{name}_audit.log")
@@ -301,6 +392,16 @@ def main():
             work,f"{name}_comparison.log",allowed=(0,2))
         report=json.loads((dest/"comparison.json").read_text(encoding="utf-8"))
         results.append(report)
+        if args.storage_efficient:
+            if report["dataset"] != name:
+                raise ValueError("Unexpected dataset in comparison")
+            record = completed_record(candidate,raw,spec,report)
+            if finished and json.loads(completion.read_text(encoding="utf-8")) != record:
+                raise ValueError("Completed dataset record changed after comparison")
+            # Commit the completion marker before release; interrupted release can
+            # be retried without rerunning training. Full audits always run on resume.
+            write_json(completion,record)
+            release_staged_csv(work,raw,source,spec)
         # Keep original training replay states for further independent verification.
     verdict={"protocol":provenance,"retrained_cells":sum(r["cells"] for r in results),
              "retrained_rounds":sum(r["rounds"] for r in results),
