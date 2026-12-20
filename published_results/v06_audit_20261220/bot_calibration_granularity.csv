@@ -1,0 +1,10 @@
+method,runs,top_tie_exceeds,zero_calibration,calibration_at_most_0_1pct
+circular_fedavg,100,11,11,54
+fedavg,100,11,11,57
+geomedian,100,27,27,64
+median,100,15,15,56
+qfort,100,33,33,75
+qfort_adaptive,100,33,33,70
+qfort_anchor,100,29,29,67
+reference,100,18,18,58
+trimmed_40,100,15,15,56

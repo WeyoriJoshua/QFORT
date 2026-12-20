@@ -1,0 +1,17 @@
+focal,control,cells,favorable
+qfort,circular_fedavg,100,16
+qfort,fedavg,100,15
+qfort,geomedian,100,28
+qfort,median,100,31
+qfort,qfort_adaptive,100,17
+qfort,qfort_anchor,100,22
+qfort,reference,100,13
+qfort,trimmed_40,100,31
+qfort_adaptive,circular_fedavg,100,14
+qfort_adaptive,fedavg,100,13
+qfort_adaptive,geomedian,100,25
+qfort_adaptive,median,100,22
+qfort_adaptive,qfort,100,21
+qfort_adaptive,qfort_anchor,100,20
+qfort_adaptive,reference,100,9
+qfort_adaptive,trimmed_40,100,22

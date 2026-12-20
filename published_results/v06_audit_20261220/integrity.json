@@ -1,0 +1,903 @@
+{
+  "nf_bot_v2": {
+    "archive": "01-QFORT_v06_nf_bot_v2_20261219_162241_182.zip",
+    "archive_sha256": "3091a63d64477e6a2569c4b61c2754ffd8a5e51d1063a525fd97e96fbcaaa670",
+    "audit": {
+      "bounded_rounds": 7500,
+      "partitions": 25,
+      "publication_eligible": false,
+      "reconstructed_thresholds": 1800,
+      "rounds": 22500,
+      "runs": 900,
+      "status": "PASS archived score and membership consistency; no retraining reproduction",
+      "verified_files": 1890
+    },
+    "calibration_sample": [
+      {
+        "certainty_groups": 1233,
+        "exact": true,
+        "ht_estimated_rows": 12237.0,
+        "label": "benign",
+        "population_groups": 1233,
+        "population_rows": 12237,
+        "selected_groups": 1233,
+        "weighted_rows": 12237.0
+      },
+      {
+        "certainty_groups": 783,
+        "exact": true,
+        "ht_estimated_rows": 1738661.0,
+        "label": "ddos",
+        "population_groups": 783,
+        "population_rows": 1738661,
+        "selected_groups": 783,
+        "weighted_rows": 1738661.0
+      },
+      {
+        "certainty_groups": 1614,
+        "exact": true,
+        "ht_estimated_rows": 1616199.0,
+        "label": "dos",
+        "population_groups": 1614,
+        "population_rows": 1616199,
+        "selected_groups": 1614,
+        "weighted_rows": 1616199.0
+      },
+      {
+        "certainty_groups": 1707,
+        "exact": true,
+        "ht_estimated_rows": 255977.0,
+        "label": "reconnaissance",
+        "population_groups": 1707,
+        "population_rows": 255977,
+        "selected_groups": 1707,
+        "weighted_rows": 255977.0
+      },
+      {
+        "certainty_groups": 70,
+        "exact": true,
+        "ht_estimated_rows": 175.0,
+        "label": "theft",
+        "population_groups": 70,
+        "population_rows": 175,
+        "selected_groups": 70,
+        "weighted_rows": 175.0
+      }
+    ],
+    "data": {
+      "ambiguous_groups": 2668,
+      "ambiguous_rows": 1800712,
+      "class_groups": {
+        "benign": 12340,
+        "ddos": 7604,
+        "dos": 15557,
+        "reconnaissance": 16977,
+        "theft": 699
+      },
+      "class_rows": {
+        "benign": 135037,
+        "ddos": 18331847,
+        "dos": 16673183,
+        "reconnaissance": 2620999,
+        "theft": 2431
+      },
+      "conflicting_class_rows": {
+        "benign": 41464,
+        "ddos": 355090,
+        "dos": 600928,
+        "reconnaissance": 801997,
+        "theft": 1233
+      },
+      "empirical_binary_accuracy_ceiling": 0.9999429078297489,
+      "empirical_multiclass_accuracy_ceiling": 0.9957819849152212,
+      "features": [
+        "PROTOCOL",
+        "L7_PROTO",
+        "IN_BYTES",
+        "OUT_BYTES",
+        "IN_PKTS",
+        "OUT_PKTS",
+        "TCP_FLAGS",
+        "CLIENT_TCP_FLAGS",
+        "SERVER_TCP_FLAGS",
+        "FLOW_DURATION_MILLISECONDS",
+        "MIN_TTL",
+        "MAX_TTL",
+        "LONGEST_FLOW_PKT",
+        "SHORTEST_FLOW_PKT",
+        "MIN_IP_PKT_LEN",
+        "MAX_IP_PKT_LEN"
+      ],
+      "group_order": "float64_le_blob_v1",
+      "groups": 50415,
+      "raw_rows": 37763497,
+      "rows": 37763497,
+      "source_sha256": "a94465c84ee393609db43464bc48bf84d01d1a68d1fe5b858071bf935d2e7a1b",
+      "v04_accounting_crosscheck": "previous local cache unavailable"
+    },
+    "source": {
+      "ancestry": "BoT-IoT",
+      "dataset": "nf_bot_v2",
+      "doi": "10.48610/ec73920",
+      "expected_sha256": null,
+      "filename": "NF-BoT-IoT-v2.csv",
+      "hash_status": "local_fingerprint_only",
+      "imported_at": "2026-12-19T16:24:09.975833+00:00",
+      "observed_sha256": "a94465c84ee393609db43464bc48bf84d01d1a68d1fe5b858071bf935d2e7a1b",
+      "overview": "https://staff.itee.uq.edu.au/marius/NIDS_datasets/",
+      "publisher": "University of Queensland",
+      "record": "https://rdm.uq.edu.au/files/b97fa3c0-ef9c-11ed-8007-832d3bc76ba8",
+      "rows": 37763497,
+      "rows_observed": 37763497,
+      "sha256": null
+    },
+    "test_sample": [
+      {
+        "certainty_groups": 1849,
+        "exact": true,
+        "ht_estimated_rows": 19593.0,
+        "label": "benign",
+        "population_groups": 1849,
+        "population_rows": 19593,
+        "selected_groups": 1849,
+        "weighted_rows": 19593.0
+      },
+      {
+        "certainty_groups": 1164,
+        "exact": true,
+        "ht_estimated_rows": 2703573.0,
+        "label": "ddos",
+        "population_groups": 1164,
+        "population_rows": 2703573,
+        "selected_groups": 1164,
+        "weighted_rows": 2703573.0
+      },
+      {
+        "certainty_groups": 2360,
+        "exact": true,
+        "ht_estimated_rows": 2478104.0,
+        "label": "dos",
+        "population_groups": 2360,
+        "population_rows": 2478104,
+        "selected_groups": 2360,
+        "weighted_rows": 2478104.0
+      },
+      {
+        "certainty_groups": 2534,
+        "exact": true,
+        "ht_estimated_rows": 390030.0,
+        "label": "reconnaissance",
+        "population_groups": 2534,
+        "population_rows": 390030,
+        "selected_groups": 2534,
+        "weighted_rows": 390030.0
+      },
+      {
+        "certainty_groups": 110,
+        "exact": true,
+        "ht_estimated_rows": 331.0,
+        "label": "theft",
+        "population_groups": 110,
+        "population_rows": 331,
+        "selected_groups": 110,
+        "weighted_rows": 331.0
+      }
+    ],
+    "training_commit": "160dbdf133bc22e835bcfd491d6be6b20d980141"
+  },
+  "nf_cic_v2": {
+    "archive": "01-QFORT_v05_nf_cic_v2_20261218_140641_322.zip",
+    "archive_sha256": "733d6924d5057594eeb9fadfa16d37da28b3dd2b058d1035f9e5aec2aca7f87c",
+    "audit": {
+      "bounded_rounds": 5000,
+      "partitions": 25,
+      "publication_eligible": false,
+      "reconstructed_thresholds": 1000,
+      "rounds": 12500,
+      "runs": 500,
+      "status": "PASS archived score and membership consistency; no retraining reproduction",
+      "verified_files": 1090
+    },
+    "calibration_sample": [
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 1155439.3971934104,
+        "label": "benign",
+        "population_groups": 119568,
+        "population_rows": 1148908,
+        "selected_groups": 2048,
+        "weighted_rows": 1148908.0000000002
+      },
+      {
+        "certainty_groups": 30,
+        "exact": true,
+        "ht_estimated_rows": 1256.0,
+        "label": "bot",
+        "population_groups": 30,
+        "population_rows": 1256,
+        "selected_groups": 30,
+        "weighted_rows": 1256.0
+      },
+      {
+        "certainty_groups": 106,
+        "exact": true,
+        "ht_estimated_rows": 176.0,
+        "label": "brute force -web",
+        "population_groups": 106,
+        "population_rows": 176,
+        "selected_groups": 106,
+        "weighted_rows": 176.0
+      },
+      {
+        "certainty_groups": 60,
+        "exact": true,
+        "ht_estimated_rows": 68.0,
+        "label": "brute force -xss",
+        "population_groups": 60,
+        "population_rows": 68,
+        "selected_groups": 60,
+        "weighted_rows": 68.0
+      },
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 80921.54118364856,
+        "label": "ddos attack-hoic",
+        "population_groups": 4128,
+        "population_rows": 79755,
+        "selected_groups": 2048,
+        "weighted_rows": 79755.0
+      },
+      {
+        "certainty_groups": 211,
+        "exact": true,
+        "ht_estimated_rows": 211.0,
+        "label": "ddos attack-loic-udp",
+        "population_groups": 211,
+        "population_rows": 211,
+        "selected_groups": 211,
+        "weighted_rows": 211.0
+      },
+      {
+        "certainty_groups": 1563,
+        "exact": true,
+        "ht_estimated_rows": 29169.0,
+        "label": "ddos attacks-loic-http",
+        "population_groups": 1563,
+        "population_rows": 29169,
+        "selected_groups": 1563,
+        "weighted_rows": 29169.0
+      },
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 2512.0,
+        "label": "dos attacks-goldeneye",
+        "population_groups": 2437,
+        "population_rows": 2512,
+        "selected_groups": 2048,
+        "weighted_rows": 2512.0
+      },
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 37441.4990848078,
+        "label": "dos attacks-hulk",
+        "population_groups": 15980,
+        "population_rows": 37108,
+        "selected_groups": 2048,
+        "weighted_rows": 37108.0
+      },
+      {
+        "certainty_groups": 1,
+        "exact": true,
+        "ht_estimated_rows": 848.0,
+        "label": "dos attacks-slowhttptest",
+        "population_groups": 1,
+        "population_rows": 848,
+        "selected_groups": 1,
+        "weighted_rows": 848.0
+      },
+      {
+        "certainty_groups": 17,
+        "exact": true,
+        "ht_estimated_rows": 923.0,
+        "label": "dos attacks-slowloris",
+        "population_groups": 17,
+        "population_rows": 923,
+        "selected_groups": 17,
+        "weighted_rows": 923.0
+      },
+      {
+        "certainty_groups": 1,
+        "exact": true,
+        "ht_estimated_rows": 1866.0,
+        "label": "ftp-bruteforce",
+        "population_groups": 1,
+        "population_rows": 1866,
+        "selected_groups": 1,
+        "weighted_rows": 1866.0
+      },
+      {
+        "certainty_groups": 1178,
+        "exact": true,
+        "ht_estimated_rows": 10105.0,
+        "label": "infilteration",
+        "population_groups": 1178,
+        "population_rows": 10105,
+        "selected_groups": 1178,
+        "weighted_rows": 10105.0
+      },
+      {
+        "certainty_groups": 23,
+        "exact": true,
+        "ht_estimated_rows": 33.0,
+        "label": "sql injection",
+        "population_groups": 23,
+        "population_rows": 33,
+        "selected_groups": 23,
+        "weighted_rows": 33.0
+      },
+      {
+        "certainty_groups": 996,
+        "exact": true,
+        "ht_estimated_rows": 8388.0,
+        "label": "ssh-bruteforce",
+        "population_groups": 996,
+        "population_rows": 8388,
+        "selected_groups": 996,
+        "weighted_rows": 8388.0
+      }
+    ],
+    "data": {
+      "ambiguous_groups": 5491,
+      "ambiguous_rows": 8251099,
+      "class_groups": {
+        "benign": 1195423,
+        "bot": 299,
+        "brute force -web": 1295,
+        "brute force -xss": 744,
+        "ddos attack-hoic": 41279,
+        "ddos attack-loic-udp": 2104,
+        "ddos attacks-loic-http": 15626,
+        "dos attacks-goldeneye": 24370,
+        "dos attacks-hulk": 159799,
+        "dos attacks-slowhttptest": 8,
+        "dos attacks-slowloris": 162,
+        "ftp-bruteforce": 10,
+        "infilteration": 10861,
+        "sql injection": 308,
+        "ssh-bruteforce": 9957
+      },
+      "class_rows": {
+        "benign": 16635567,
+        "bot": 143097,
+        "brute force -web": 2143,
+        "brute force -xss": 927,
+        "ddos attack-hoic": 1080858,
+        "ddos attack-loic-udp": 2112,
+        "ddos attacks-loic-http": 307300,
+        "dos attacks-goldeneye": 27723,
+        "dos attacks-hulk": 432648,
+        "dos attacks-slowhttptest": 14116,
+        "dos attacks-slowloris": 9512,
+        "ftp-bruteforce": 25933,
+        "infilteration": 116361,
+        "sql injection": 432,
+        "ssh-bruteforce": 94979
+      },
+      "conflicting_class_rows": {
+        "benign": 7570524,
+        "bot": 0,
+        "brute force -web": 1931,
+        "brute force -xss": 812,
+        "ddos attack-hoic": 572544,
+        "ddos attack-loic-udp": 0,
+        "ddos attacks-loic-http": 8442,
+        "dos attacks-goldeneye": 0,
+        "dos attacks-hulk": 113,
+        "dos attacks-slowhttptest": 0,
+        "dos attacks-slowloris": 0,
+        "ftp-bruteforce": 0,
+        "infilteration": 96350,
+        "sql injection": 383,
+        "ssh-bruteforce": 0
+      },
+      "empirical_binary_accuracy_ceiling": 0.9960683207340771,
+      "empirical_multiclass_accuracy_ceiling": 0.995909696497903,
+      "features": [
+        "PROTOCOL",
+        "L7_PROTO",
+        "IN_BYTES",
+        "OUT_BYTES",
+        "IN_PKTS",
+        "OUT_PKTS",
+        "TCP_FLAGS",
+        "CLIENT_TCP_FLAGS",
+        "SERVER_TCP_FLAGS",
+        "FLOW_DURATION_MILLISECONDS",
+        "MIN_TTL",
+        "MAX_TTL",
+        "LONGEST_FLOW_PKT",
+        "SHORTEST_FLOW_PKT",
+        "MIN_IP_PKT_LEN",
+        "MAX_IP_PKT_LEN"
+      ],
+      "group_order": "float64_le_blob_v1",
+      "groups": 1456309,
+      "raw_rows": 18893708,
+      "rows": 18893708,
+      "source_sha256": "16a545a3e139b2e85d08b1b7d9d40328c3689a49d0deaafce6dcf8d7b63e1257",
+      "v04_accounting_crosscheck": "matched"
+    },
+    "source": {
+      "ancestry": "CSE-CIC-IDS2018",
+      "dataset": "nf_cic_v2",
+      "expected_sha256": null,
+      "filename": "NF-CSE-CIC-IDS2018-v2.csv",
+      "hash_status": "local_fingerprint_only",
+      "imported_at": "2026-12-17T06:10:12.666487+00:00",
+      "observed_sha256": "16a545a3e139b2e85d08b1b7d9d40328c3689a49d0deaafce6dcf8d7b63e1257",
+      "overview": "https://staff.itee.uq.edu.au/marius/NIDS_datasets/",
+      "publisher": "University of Queensland",
+      "record": "https://rdm.uq.edu.au/files/ce5161d0-ef9c-11ed-827d-e762de186848",
+      "rows": 18893708,
+      "rows_observed": 18893708,
+      "sha256": null
+    },
+    "test_sample": [
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 2234053.332519829,
+        "label": "benign",
+        "population_groups": 179320,
+        "population_rows": 2256207,
+        "selected_groups": 2048,
+        "weighted_rows": 2256207.0
+      },
+      {
+        "certainty_groups": 45,
+        "exact": true,
+        "ht_estimated_rows": 8430.0,
+        "label": "bot",
+        "population_groups": 45,
+        "population_rows": 8430,
+        "selected_groups": 45,
+        "weighted_rows": 8430.0
+      },
+      {
+        "certainty_groups": 210,
+        "exact": true,
+        "ht_estimated_rows": 292.0,
+        "label": "brute force -web",
+        "population_groups": 210,
+        "population_rows": 292,
+        "selected_groups": 210,
+        "weighted_rows": 292.0
+      },
+      {
+        "certainty_groups": 111,
+        "exact": true,
+        "ht_estimated_rows": 125.0,
+        "label": "brute force -xss",
+        "population_groups": 111,
+        "population_rows": 125,
+        "selected_groups": 111,
+        "weighted_rows": 125.0
+      },
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 146490.84746796827,
+        "label": "ddos attack-hoic",
+        "population_groups": 6197,
+        "population_rows": 146691,
+        "selected_groups": 2048,
+        "weighted_rows": 146691.00000000003
+      },
+      {
+        "certainty_groups": 316,
+        "exact": true,
+        "ht_estimated_rows": 316.0,
+        "label": "ddos attack-loic-udp",
+        "population_groups": 316,
+        "population_rows": 316,
+        "selected_groups": 316,
+        "weighted_rows": 316.0
+      },
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 45314.0,
+        "label": "ddos attacks-loic-http",
+        "population_groups": 2344,
+        "population_rows": 45314,
+        "selected_groups": 2048,
+        "weighted_rows": 45314.0
+      },
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 3795.000000000002,
+        "label": "dos attacks-goldeneye",
+        "population_groups": 3656,
+        "population_rows": 3795,
+        "selected_groups": 2048,
+        "weighted_rows": 3794.9999999999973
+      },
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 55862.65405735205,
+        "label": "dos attacks-hulk",
+        "population_groups": 23970,
+        "population_rows": 55315,
+        "selected_groups": 2048,
+        "weighted_rows": 55315.0
+      },
+      {
+        "certainty_groups": 2,
+        "exact": true,
+        "ht_estimated_rows": 2329.0,
+        "label": "dos attacks-slowhttptest",
+        "population_groups": 2,
+        "population_rows": 2329,
+        "selected_groups": 2,
+        "weighted_rows": 2329.0
+      },
+      {
+        "certainty_groups": 24,
+        "exact": true,
+        "ht_estimated_rows": 1418.0,
+        "label": "dos attacks-slowloris",
+        "population_groups": 24,
+        "population_rows": 1418,
+        "selected_groups": 24,
+        "weighted_rows": 1418.0
+      },
+      {
+        "certainty_groups": 2,
+        "exact": true,
+        "ht_estimated_rows": 4321.0,
+        "label": "ftp-bruteforce",
+        "population_groups": 2,
+        "population_rows": 4321,
+        "selected_groups": 2,
+        "weighted_rows": 4321.0
+      },
+      {
+        "certainty_groups": 1738,
+        "exact": true,
+        "ht_estimated_rows": 16714.0,
+        "label": "infilteration",
+        "population_groups": 1738,
+        "population_rows": 16714,
+        "selected_groups": 1738,
+        "weighted_rows": 16714.0
+      },
+      {
+        "certainty_groups": 50,
+        "exact": true,
+        "ht_estimated_rows": 68.0,
+        "label": "sql injection",
+        "population_groups": 50,
+        "population_rows": 68,
+        "selected_groups": 50,
+        "weighted_rows": 68.0
+      },
+      {
+        "certainty_groups": 1494,
+        "exact": true,
+        "ht_estimated_rows": 13678.0,
+        "label": "ssh-bruteforce",
+        "population_groups": 1494,
+        "population_rows": 13678,
+        "selected_groups": 1494,
+        "weighted_rows": 13678.0
+      }
+    ],
+    "training_commit": "5504349ae794cb09cc22cbc8d21a1f4ff31efa7c"
+  },
+  "nf_ton_v2": {
+    "archive": "02-QFORT_v05_nf_ton_v2_20261218_140641_322.zip",
+    "archive_sha256": "cc7c40cb35c0827ba4fa9393798ed8d24ed63f8337497c402435434c9a5b4642",
+    "audit": {
+      "bounded_rounds": 5000,
+      "partitions": 25,
+      "publication_eligible": false,
+      "reconstructed_thresholds": 1000,
+      "rounds": 12500,
+      "runs": 500,
+      "status": "PASS archived score and membership consistency; no retraining reproduction",
+      "verified_files": 1090
+    },
+    "calibration_sample": [
+      {
+        "certainty_groups": 11,
+        "exact": true,
+        "ht_estimated_rows": 132.0,
+        "label": "backdoor",
+        "population_groups": 11,
+        "population_rows": 132,
+        "selected_groups": 11,
+        "weighted_rows": 132.0
+      },
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 420378.44905430137,
+        "label": "benign",
+        "population_groups": 16520,
+        "population_rows": 420388,
+        "selected_groups": 2048,
+        "weighted_rows": 420388.0
+      },
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 164820.32275777915,
+        "label": "ddos",
+        "population_groups": 16072,
+        "population_rows": 167361,
+        "selected_groups": 2048,
+        "weighted_rows": 167360.99999999994
+      },
+      {
+        "certainty_groups": 288,
+        "exact": true,
+        "ht_estimated_rows": 45236.0,
+        "label": "dos",
+        "population_groups": 288,
+        "population_rows": 45236,
+        "selected_groups": 288,
+        "weighted_rows": 45236.0
+      },
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 48345.59609517998,
+        "label": "injection",
+        "population_groups": 12191,
+        "population_rows": 47597,
+        "selected_groups": 2048,
+        "weighted_rows": 47597.00000000001
+      },
+      {
+        "certainty_groups": 111,
+        "exact": true,
+        "ht_estimated_rows": 638.0,
+        "label": "mitm",
+        "population_groups": 111,
+        "population_rows": 638,
+        "selected_groups": 111,
+        "weighted_rows": 638.0
+      },
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 87487.63636363635,
+        "label": "password",
+        "population_groups": 11452,
+        "population_rows": 87962,
+        "selected_groups": 2048,
+        "weighted_rows": 87962.0
+      },
+      {
+        "certainty_groups": 52,
+        "exact": true,
+        "ht_estimated_rows": 291.0,
+        "label": "ransomware",
+        "population_groups": 52,
+        "population_rows": 291,
+        "selected_groups": 52,
+        "weighted_rows": 291.0
+      },
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 330461.8743136059,
+        "label": "scanning",
+        "population_groups": 2203,
+        "population_rows": 330560,
+        "selected_groups": 2048,
+        "weighted_rows": 330560.0
+      },
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 185774.88468578403,
+        "label": "xss",
+        "population_groups": 18123,
+        "population_rows": 187955,
+        "selected_groups": 2048,
+        "weighted_rows": 187955.0
+      }
+    ],
+    "data": {
+      "ambiguous_groups": 9107,
+      "ambiguous_rows": 7468134,
+      "class_groups": {
+        "backdoor": 104,
+        "benign": 164225,
+        "ddos": 160283,
+        "dos": 2779,
+        "injection": 121930,
+        "mitm": 1051,
+        "password": 114587,
+        "ransomware": 519,
+        "scanning": 21617,
+        "xss": 180913
+      },
+      "class_rows": {
+        "backdoor": 16809,
+        "benign": 6099469,
+        "ddos": 2026234,
+        "dos": 712609,
+        "injection": 684465,
+        "mitm": 7723,
+        "password": 1153323,
+        "ransomware": 3425,
+        "scanning": 3781419,
+        "xss": 2455020
+      },
+      "conflicting_class_rows": {
+        "backdoor": 135,
+        "benign": 1641167,
+        "ddos": 602073,
+        "dos": 608881,
+        "injection": 186402,
+        "mitm": 6137,
+        "password": 144769,
+        "ransomware": 8,
+        "scanning": 3006058,
+        "xss": 1272504
+      },
+      "empirical_binary_accuracy_ceiling": 0.9974702039420805,
+      "empirical_multiclass_accuracy_ceiling": 0.9867814378044185,
+      "features": [
+        "PROTOCOL",
+        "L7_PROTO",
+        "IN_BYTES",
+        "OUT_BYTES",
+        "IN_PKTS",
+        "OUT_PKTS",
+        "TCP_FLAGS",
+        "CLIENT_TCP_FLAGS",
+        "SERVER_TCP_FLAGS",
+        "FLOW_DURATION_MILLISECONDS",
+        "MIN_TTL",
+        "MAX_TTL",
+        "LONGEST_FLOW_PKT",
+        "SHORTEST_FLOW_PKT",
+        "MIN_IP_PKT_LEN",
+        "MAX_IP_PKT_LEN"
+      ],
+      "group_order": "float64_le_blob_v1",
+      "groups": 757436,
+      "raw_rows": 16940496,
+      "rows": 16940496,
+      "source_sha256": "7751fb955ca50a2c113ec455eddd39ca23fcfa99eb1ab488c4526c43c2a20081",
+      "v04_accounting_crosscheck": "matched"
+    },
+    "source": {
+      "ancestry": "ToN-IoT",
+      "dataset": "nf_ton_v2",
+      "expected_sha256": null,
+      "filename": "NF-ToN-IoT-v2.csv",
+      "hash_status": "local_fingerprint_only",
+      "imported_at": "2026-12-17T06:06:40.142965+00:00",
+      "observed_sha256": "7751fb955ca50a2c113ec455eddd39ca23fcfa99eb1ab488c4526c43c2a20081",
+      "overview": "https://staff.itee.uq.edu.au/marius/NIDS_datasets/",
+      "publisher": "University of Queensland",
+      "record": "https://rdm.uq.edu.au/files/a4ad7080-ef9c-11ed-a964-b70596e96ad5",
+      "rows": 16940496,
+      "rows_observed": 16940496,
+      "sha256": null
+    },
+    "test_sample": [
+      {
+        "certainty_groups": 15,
+        "exact": true,
+        "ht_estimated_rows": 6485.0,
+        "label": "backdoor",
+        "population_groups": 15,
+        "population_rows": 6485,
+        "selected_groups": 15,
+        "weighted_rows": 6485.0
+      },
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 1498368.6192800489,
+        "label": "benign",
+        "population_groups": 24592,
+        "population_rows": 1498826,
+        "selected_groups": 2048,
+        "weighted_rows": 1498825.9999999998
+      },
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 282007.9743746187,
+        "label": "ddos",
+        "population_groups": 24066,
+        "population_rows": 286090,
+        "selected_groups": 2048,
+        "weighted_rows": 286090.0
+      },
+      {
+        "certainty_groups": 431,
+        "exact": true,
+        "ht_estimated_rows": 81076.0,
+        "label": "dos",
+        "population_groups": 431,
+        "population_rows": 81076,
+        "selected_groups": 431,
+        "weighted_rows": 81076.0
+      },
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 91298.53752287981,
+        "label": "injection",
+        "population_groups": 18337,
+        "population_rows": 91725,
+        "selected_groups": 2048,
+        "weighted_rows": 91725.0
+      },
+      {
+        "certainty_groups": 186,
+        "exact": true,
+        "ht_estimated_rows": 1061.0,
+        "label": "mitm",
+        "population_groups": 186,
+        "population_rows": 1061,
+        "selected_groups": 186,
+        "weighted_rows": 1061.0
+      },
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 154877.79499694938,
+        "label": "password",
+        "population_groups": 17219,
+        "population_rows": 159527,
+        "selected_groups": 2048,
+        "weighted_rows": 159527.0
+      },
+      {
+        "certainty_groups": 78,
+        "exact": true,
+        "ht_estimated_rows": 488.0,
+        "label": "ransomware",
+        "population_groups": 78,
+        "population_rows": 488,
+        "selected_groups": 78,
+        "weighted_rows": 488.0
+      },
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 676364.1049420378,
+        "label": "scanning",
+        "population_groups": 3244,
+        "population_rows": 676357,
+        "selected_groups": 2048,
+        "weighted_rows": 676356.9999999993
+      },
+      {
+        "certainty_groups": 409,
+        "exact": false,
+        "ht_estimated_rows": 367455.33801098226,
+        "label": "xss",
+        "population_groups": 27142,
+        "population_rows": 334791,
+        "selected_groups": 2048,
+        "weighted_rows": 334791.00000000006
+      }
+    ],
+    "training_commit": "5504349ae794cb09cc22cbc8d21a1f4ff31efa7c"
+  }
+}
