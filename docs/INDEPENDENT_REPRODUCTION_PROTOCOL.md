@@ -18,7 +18,30 @@ Default scope: CIC (500 runs), ToN (500), BoT (900), totaling 1,900 named cells 
 
 Original CSVs are found first in `data/raw/<dataset>/` or recursively under `data/`; originals are accepted only if SHA-256 matches the recorded local source fingerprint. Original ZIPs are found under `artifacts/`, including filenames with upload-prefix variations. If needed specify exact `--cic-csv`, `--ton-csv`, `--bot-csv` and `--archive-dir`. Official data links are included in the launcher and `data/sources.json`. A fingerprint is the original experiment's locally observed digest, not independently authenticated publisher provenance. The exact original archives have SHA-256 in `published_results/v06_audit_20261220/integrity.json`. No checksum bypass is allowed.
 
-The script requires conservative free space of twice the input CSV size plus 12 GiB at launch. It copies original CSVs into frozen worktrees, builds fresh caches, and preserves full local run results and baseline extraction. If a disk has insufficient space use a larger drive for the reproduction workspace. Do not remove original artifacts to make space.
+The default storage mode requires conservative free space of twice the total input CSV size plus 12 GiB at launch. It copies original CSVs into frozen worktrees, builds fresh caches, and preserves full local run results and baseline extraction. Do not remove original artifacts to make space.
+
+### Storage-efficient full campaign
+
+For disks that cannot hold all three redundant raw copies together, launch with:
+
+```powershell
+Set-Location "E:\PHD\CYBERSECURITY\QFORT"
+git pull --ff-only origin main
+$Workspace = Join-Path $env:USERPROFILE "QFORT_independent"
+python tools/run_independent_reproduction.py --workspace "$Workspace" --storage-efficient
+```
+
+Use a new workspace on a drive with sufficient free space and a filesystem supporting large files. The initial planning allowance is **twice the largest single source CSV plus 12 GiB** (not twice the sum of all three). The launcher checks available space again before every dataset, accounting for storage already used by the environment and retained outputs. This is still conservative planning, not a proof that sufficient capacity will remain during every disk operation. If a later check fails, free safe space on the workspace drive before resuming. Keep adequate free space for the operating system and do not disconnect an external drive in use.
+
+The training code, datasets, frozen commits, environment tests, audits, 1,900 cells, 47,500 rounds and numerical comparison criteria are unchanged. In storage-efficient mode, the frozen importer stages one ordinary verified CSV copy. After the corresponding complete sealed run, audit and numerical comparison (including a recorded discrepancy if present), the launcher writes a completion record and releases **only that redundant copy**. It checks the workspace path, refuses links and mismatched fingerprints, and checks the original source fingerprint again before releasing the copy. The original CSVs and ZIPs, fresh grouped caches, import manifests, training results, baseline extractions, score audits and aggregate comparisons remain intact. Storage strategy is recorded in the reproduction provenance.
+
+If interrupted, use the exact same workspace and mode:
+
+```powershell
+python tools/run_independent_reproduction.py --workspace "$Workspace" --storage-efficient --resume
+```
+
+The resume path revalidates previously completed dataset records, sealed candidate outputs and baselines, and reruns their audit and numerical comparison without restaging or retraining completed datasets. Unfinished datasets resume through the original frozen runner. A new launcher version changes the launcher hash; do not switch modes or update the launcher mid-run. Storage-control tests (including mocked pipeline interruption/resume and refusal to delete an original/hardlink or mismatched copy) validate orchestration, not real training or actual Windows disk demand.
 
 To resume an interrupted experiment with preserved environment, inputs and worktrees:
 
