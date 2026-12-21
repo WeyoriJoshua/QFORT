@@ -81,8 +81,13 @@ def audit(run):
     keys=set();audits={};metadata=[]
     for view in manifest["views"]:
         base=run/view;data=read_json(base/"data_audit.json")
-        if not synthetic and data["source_family_counts"]!=FAMILY_COUNTS:
-            raise ValueError("Source counts mismatch")
+        if not synthetic:
+            from .data import verify_source_accounting
+            verify_source_accounting(data,manifest["source"])
+            if audits:
+                previous=next(iter(audits.values()))["data"]
+                for field in ("source_file_rows","source_native_counts","source_family_counts","source_sha256"):
+                    equal(data[field],previous[field],field)
         classes=sorted(data["class_rows"]);benign=classes.index("benign")
         with np.load(base/"holdout.npz",allow_pickle=False) as z:
             holdout=(z["calibration"][:,1],z["calibration_weights"],z["test"][:,1],z["test_weights"],
