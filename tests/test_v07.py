@@ -9,9 +9,10 @@ import pandas as pd
 
 from qfort.v07.data import (bucket_mask, read_chunks, build_cache, fingerprint_source,
                             source_files, directory_label, identify_layout, CLASS_LAYOUT, verify_source_accounting,
-                            validate_headers, physical_csv_rows, class_layout_counts, require_published_counts)
+                            validate_headers, physical_csv_rows, class_layout_counts, require_class_counts, release_chunks, count_spec)
 from qfort.v07.protocol import (LABEL_MAP, FAMILY_COUNTS, PROFILE, MODELS, METHODS,
-                                COMPACT_MODELS, COMPACT_METHODS, VIEWS, CLASS_VIEWS, CLASS_NATIVE_FEATURES)
+                                COMPACT_MODELS, COMPACT_METHODS, VIEWS, CLASS_VIEWS, CLASS_NATIVE_FEATURES, CLASS_NATIVE_COUNTS,
+                                CLASS_FAMILY_COUNTS, CLASS_EXPECTED_INVALID_ROWS)
 from qfort.v07.audit import check_cell, expected_keys
 from qfort.v02.io import read_json
 from qfort.v05.evaluation import evaluate_views, threshold
@@ -22,6 +23,11 @@ class DataTests(unittest.TestCase):
     def test_protocol(self):
         self.assertEqual(len(LABEL_MAP),34)
         self.assertEqual(sum(FAMILY_COUNTS.values()),46686579)
+        self.assertEqual(sum(CLASS_NATIVE_COUNTS.values()),46776700)
+        self.assertEqual(sum(CLASS_FAMILY_COUNTS.values()),46776700)
+        self.assertEqual(CLASS_EXPECTED_INVALID_ROWS,1040)
+        self.assertEqual(count_spec(CLASS_LAYOUT)["raw_family_counts"],CLASS_FAMILY_COUNTS)
+        self.assertFalse(count_spec(CLASS_LAYOUT)["published_table3_match"])
         self.assertEqual(len(VIEWS["rich"]),45)
         self.assertEqual(len(VIEWS["compact"]),16)
         self.assertTrue(set(VIEWS["compact"])<set(VIEWS["rich"]))
@@ -53,9 +59,9 @@ class DataTests(unittest.TestCase):
                          columns=[" x"," y","label"]).to_csv(p,index=False)
             pd.DataFrame([(*first,"DictionaryBruteForce")],
                          columns=[" x"," y","label"]).to_csv(q,index=False)
-            source=fingerprint_source([p,q])
             counts={"benign":2,"bruteforce":1}
             with patch("qfort.v07.data.VIEWS",{"test":("x","y")}),                  patch("qfort.v07.data.FAMILY_COUNTS",counts),                  patch("qfort.v07.data.LABEL_MAP",{"BenignTraffic":"benign","DictionaryBruteForce":"bruteforce"}):
+                source=fingerprint_source([p,q])
                 build_cache([p,q],source,"test",root/"cache")
             hist=np.load(root/"cache"/"histograms.npy")
             np.testing.assert_array_equal(hist,[[2,1]])
@@ -107,16 +113,19 @@ class DataTests(unittest.TestCase):
             for folder, n in (("Benign_Final",2),("DictionaryBruteForce",1)):
                 target=root/folder;target.mkdir()
                 p=target/"shard.pcap.csv";files.append(p)
-                pd.DataFrame([first]*n,columns=["x","y"]).to_csv(p,index=False)
-            source=fingerprint_source(files)
-            self.assertEqual(source["files"][0]["native_label"],"BenignTraffic")
-            self.assertEqual(source["files"][0]["name"],"Benign_Final/shard.pcap.csv")
-            counts={"benign":2,"bruteforce":1}
-            with patch("qfort.v07.data.CLASS_VIEWS",{"test":("x","y")}), patch("qfort.v07.data.FAMILY_COUNTS",counts), patch("qfort.v07.data.LABEL_MAP",{"BenignTraffic":"benign","DictionaryBruteForce":"bruteforce"}):
+                vals=[first]*n + ([[np.nan,1.]] if folder=="Benign_Final" else [])
+                pd.DataFrame(vals,columns=["x","y"]).to_csv(p,index=False)
+            with patch("qfort.v07.data.CLASS_VIEWS",{"test":("x","y")}), patch("qfort.v07.data.CLASS_NATIVE_FEATURES",("x","y")), patch("qfort.v07.data.CLASS_NATIVE_COUNTS",{"BenignTraffic":3,"DictionaryBruteForce":1}), patch("qfort.v07.data.CLASS_EXPECTED_INVALID_ROWS",1), patch("qfort.v07.data.LABEL_MAP",{"BenignTraffic":"benign","DictionaryBruteForce":"bruteforce"}):
+                source=fingerprint_source(files)
+                self.assertEqual(source["files"][0]["native_label"],"BenignTraffic")
+                self.assertEqual(source["files"][0]["name"],"Benign_Final/shard.pcap.csv")
                 build_cache(files,source,"test",root/"cache")
                 with patch("qfort.v07.data.CLASS_FILE_COUNT",2):
                     evidence=read_json(root/"cache"/"audit.json")
                     verify_source_accounting(evidence,source)
+                    self.assertEqual(evidence["invalid_rows"],1)
+                    self.assertEqual(evidence["eligible_rows"],3)
+                    self.assertEqual(evidence["invalid_native_counts"]["BenignTraffic"],1)
                     evidence["source_file_rows"]["Benign_Final/shard.pcap.csv"]+=1
                     evidence["source_file_rows"]["DictionaryBruteForce/shard.pcap.csv"]-=1
                     with self.assertRaises(ValueError):
@@ -137,14 +146,38 @@ class DataTests(unittest.TestCase):
             self.assertEqual(chunks[0][0].shape,(2,38))
             counts=class_layout_counts(paths)
             self.assertEqual(counts["total"],4)
-            with self.assertRaisesRegex(ValueError,"differs from Table 3"):
-                require_published_counts(counts)
-            with patch("qfort.v07.data.FAMILY_COUNTS",{"benign":2,"bruteforce":2}), patch("qfort.v07.data.LABEL_MAP",{"BenignTraffic":"benign","DictionaryBruteForce":"bruteforce"}):
-                require_published_counts(counts)
+            with self.assertRaisesRegex(ValueError,"Source-specific raw counts mismatch"):
+                require_class_counts(counts)
+            with patch("qfort.v07.data.CLASS_NATIVE_COUNTS",{"BenignTraffic":2,"DictionaryBruteForce":2}), patch("qfort.v07.data.LABEL_MAP",{"BenignTraffic":"benign","DictionaryBruteForce":"bruteforce"}):
+                require_class_counts(counts)
             # Missing IAT violates the export schema even though it is excluded from modeling.
             paths[0].write_text(",".join(f for f in CLASS_NATIVE_FEATURES if f!="IAT")+"\n")
             with self.assertRaisesRegex(ValueError,"exact 39-feature"):
                 validate_headers(paths,CLASS_LAYOUT)
+
+    def test_both_views_use_same_complete_case_filter(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"test.pcap.csv"
+            a=np.ones((3,39))
+            a[1,CLASS_NATIVE_FEATURES.index("IAT")]=np.nan
+            a[2,CLASS_NATIVE_FEATURES.index("IGMP")]=np.inf
+            pd.DataFrame(a,columns=CLASS_NATIVE_FEATURES).to_csv(p,index=False)
+            for view in ("rich","compact"):
+                chunks=list(release_chunks(p,CLASS_VIEWS[view],CLASS_LAYOUT,"BenignTraffic"))
+                x,y,valid,bad=chunks[0]
+                self.assertEqual(len(y),3)
+                np.testing.assert_array_equal(valid,[True,False,False])
+                self.assertEqual(bad["IAT"],1)
+                self.assertEqual(bad["IGMP"],1)
+                self.assertTrue(np.isfinite(x[valid]).all())
+
+    def test_count_lock_detects_native_swap_with_same_family_total(self):
+        from qfort.v07.data import verify_raw_counts
+        native=dict(CLASS_NATIVE_COUNTS)
+        native["DoS-UDP_Flood"]+=1
+        native["DoS-TCP_Flood"]-=1
+        with self.assertRaises(ValueError):
+            verify_raw_counts(native,CLASS_FAMILY_COUNTS,CLASS_LAYOUT)
 
     def test_unknown_label_fails(self):
         with tempfile.TemporaryDirectory() as d:
