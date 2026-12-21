@@ -35,6 +35,22 @@ RICH = COMPACT + ("Srate", "Drate", "ece_flag_number", "cwr_flag_number",
                   "ICMP", "IPv", "LLC", "Tot sum", "Tot size", "Number",
                   "Magnitue", "Radius", "Covariance", "Variance", "Weight")
 VIEWS = {"rich": RICH, "compact": COMPACT}
+# Distinct publisher-export layout observed before any v0.7 model outcome.
+# Exact 39-column schema; IAT excluded as in the original protocol.
+CLASS_NATIVE_FEATURES = (
+    "Header_Length", "Protocol Type", "Time_To_Live", "Rate",
+    "fin_flag_number", "syn_flag_number", "rst_flag_number", "psh_flag_number",
+    "ack_flag_number", "ece_flag_number", "cwr_flag_number", "ack_count",
+    "syn_count", "fin_count", "rst_count", "HTTP", "HTTPS", "DNS", "Telnet",
+    "SMTP", "SSH", "IRC", "TCP", "UDP", "DHCP", "ARP", "ICMP", "IGMP", "IPv",
+    "LLC", "Tot sum", "Min", "Max", "AVG", "Std", "Tot size", "IAT", "Number",
+    "Variance",
+)
+CLASS_COMPACT = tuple("Time_To_Live" if f == "Duration" else f
+                      for f in COMPACT if f != "flow_duration")
+CLASS_RICH = tuple(f for f in CLASS_NATIVE_FEATURES if f != "IAT")
+CLASS_VIEWS = {"rich": CLASS_RICH, "compact": CLASS_COMPACT}
+
 # Exclude IAT in both views as a potential collection-order feature.
 # A deterministic quarter of complete feature groups, before looking at labels.
 HASH_MOD = 4
