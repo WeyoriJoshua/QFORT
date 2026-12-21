@@ -83,6 +83,13 @@ except ImportError:
 
 @unittest.skipIf(torch is None,"requires project PyTorch environment")
 class OptimizerTests(unittest.TestCase):
+    def test_local_balancing_with_absent_class(self):
+        from qfort.v07.optim import local_balanced_weights
+        y=torch.tensor([0,0,0,1])
+        w=local_balanced_weights(y,3)
+        torch.testing.assert_close(w,torch.tensor([2/3,2.,0.]))
+        self.assertAlmostEqual(float(w[y].mean()),1.)
+
     def test_scaffold_option_ii(self):
         from qfort.v07.optim import control_update
         ci=np.array([1.,2.]);c=np.array([.5,.5]);delta=np.array([-.2,.4])
