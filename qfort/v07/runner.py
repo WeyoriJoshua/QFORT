@@ -20,7 +20,7 @@ from qfort.v05.data import (synthetic_store, outer_split, seed_design, populatio
 from qfort.v05.runner import tensors, validation_score
 from qfort.v05.evaluation import scores, threshold, evaluate_views
 from . import VERSION
-from .data import source_files, fingerprint_source, load_store
+from .data import source_files, fingerprint_source, load_store, identify_layout, layout_views, validate_headers
 from .optim import FederatedOptimizer, fit_sgd
 from .protocol import (PROFILE, SMOKE, HOLDOUT_SEED, MODELS, METHODS, COMPACT_MODELS,
                        COMPACT_METHODS, LR_GRID, SCENARIOS, GATE, PRIORS, VIEWS)
@@ -305,10 +305,13 @@ def main():
         raise ValueError("Commit tracked changes before training")
     profile=SMOKE if a.synthetic else PROFILE
     paths=[] if a.synthetic else source_files(a.csv_dir)
+    if not a.synthetic:
+        validate_headers(paths, identify_layout(paths))
     source={"dataset":"synthetic"} if a.synthetic else fingerprint_source(paths)
-    views=["rich"] if a.synthetic else list(VIEWS)
+    layouts=VIEWS if a.synthetic else layout_views(source["layout"])
+    views=["rich"] if a.synthetic else list(layouts)
     manifest=dict(version=VERSION,commit=commit(),profile=profile,synthetic=a.synthetic,
-        source=source,views=views,feature_schemas={v:list(VIEWS[v]) for v in views},
+        source=source,views=views,feature_schemas={v:list(layouts[v]) for v in views},
         methods={v:list(matrix(v,a.synthetic)[1]) for v in views},
         models={v:list(matrix(v,a.synthetic)[0]) for v in views},
         holdout_seed=202702 if a.synthetic else HOLDOUT_SEED,
