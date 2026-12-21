@@ -16,13 +16,29 @@ import pandas as pd
 from qfort.v02.io import digest, read_json, seal, verify, write_json
 from qfort.v05.data import Store, histogram_audit
 from .protocol import (SOURCE, DOWNLOAD, PAPER, LABEL_MAP, FAMILY_COUNTS,
-                       VIEWS, HASH_MOD, HASH_KEY)
+                       VIEWS, CLASS_VIEWS, CLASS_NATIVE_FEATURES, HASH_MOD, HASH_KEY)
 
 
 PART_COUNT = 169
 CLASS_FILE_COUNT = 309
 PART_LAYOUT = "row_labeled_part_csv"
 CLASS_LAYOUT = "class_directory_pcap_csv"
+
+
+def layout_views(layout):
+    if layout == PART_LAYOUT:
+        return VIEWS
+    if layout == CLASS_LAYOUT:
+        return CLASS_VIEWS
+    raise ValueError(f"Unknown source layout: {layout}")
+
+
+def schema_id(layout):
+    if layout == PART_LAYOUT:
+        return "table3_part46_excluding_iat"
+    if layout == CLASS_LAYOUT:
+        return "class_directory39_excluding_iat"
+    raise ValueError(f"Unknown source layout: {layout}")
 
 
 def canonical_native(value):
@@ -82,7 +98,8 @@ def fingerprint_source(paths):
         print(f"Hashing {name}", flush=True)
         files.append(dict(name=name, native_label=label, bytes=p.stat().st_size, sha256=digest(p)))
     return dict(dataset="ciciot2023", publisher=SOURCE, download=DOWNLOAD,
-                paper=PAPER, layout=layout, files=files,
+                paper=PAPER, layout=layout, schema_id=schema_id(layout), files=files,
+                feature_schemas={k:list(v) for k,v in layout_views(layout).items()},
                 source_sha256=sha256(json.dumps(files, sort_keys=True).encode()).hexdigest(),
                 integrity="Observed SHA-256 per original shard and label identity; no publisher checksum asserted")
 
@@ -101,6 +118,50 @@ def checked_header(path, features, native_label=None):
     if len(names) != len(header) or missing or (native_label is None and "label" not in names):
         raise ValueError(f"Unexpected original CSV columns: {path.name}; missing={missing}; label column={'label' in names}")
     return names
+
+
+def validate_headers(paths, layout):
+    for p in paths:
+        label = directory_label(p) if layout == CLASS_LAYOUT else None
+        names = checked_header(p, layout_views(layout)["rich"], label)
+        if layout == CLASS_LAYOUT:
+            expected = {header_key(k) for k in CLASS_NATIVE_FEATURES}
+            if set(names)-{"label"} != expected:
+                raise ValueError(f"Expected the exact 39-feature class-directory export: {p.name}; "
+                                 f"missing={sorted(expected-set(names))}; extra={sorted(set(names)-expected-{'label'})}")
+
+
+def physical_csv_rows(path):
+    """Fast preliminary count for flat numeric CSVs; parser later reconciles it."""
+    lines = 0
+    last = b""
+    with path.open("rb") as fp:
+        for block in iter(lambda:fp.read(4*1024*1024), b""):
+            lines += block.count(b"\n")
+            last = block[-1:]
+    if last and last != b"\n":
+        lines += 1
+    if lines < 1:
+        raise ValueError(f"Empty CSV: {path.name}")
+    return lines-1
+
+
+def class_layout_counts(paths):
+    native = Counter()
+    for p in paths:
+        native[directory_label(p)] += physical_csv_rows(p)
+    families = Counter()
+    for label, count in native.items():
+        families[LABEL_MAP[label]] += count
+    return dict(native= dict(sorted(native.items())), families=dict(sorted(families.items())),
+                total=sum(native.values()), counting="physical records excluding headers; numeric flat CSV")
+
+
+def require_published_counts(counts):
+    # Do not treat a different export as the reported Table 3 population.
+    if set(counts["native"]) != set(LABEL_MAP) or any(n <= 0 for n in counts["native"].values()) or counts["families"] != FAMILY_COUNTS:
+        raise ValueError("Observed release differs from Table 3 counts. Stop before training; "
+                         "share the printed count audit for a prospective source-specific decision.")
 
 
 def read_chunks(path, features, chunksize=100000, native_label=None):
@@ -140,7 +201,7 @@ def bucket_mask(x):
 
 def build_cache(paths, source, view, target):
     target = Path(target)
-    features = VIEWS[view]
+    features = layout_views(source["layout"])[view]
     classes = sorted(FAMILY_COUNTS)
     cmap = {c: i for i, c in enumerate(classes)}
     observed = Counter()
@@ -200,6 +261,7 @@ def build_cache(paths, source, view, target):
             x.flush(); hist.flush(); del x, hist
         audit.update(source_sha256=source["source_sha256"], source_layout=source["layout"],
                      source_rows=sum(observed.values()), source_file_rows=file_rows,
+                     source_schema_id=source["schema_id"],
                      source_native_counts=dict(observed), source_family_counts=dict(totals),
                      features=list(features), view=view, hash_mod=HASH_MOD,
                      group_definition="exact raw float32 selected-feature equality",
@@ -228,6 +290,7 @@ def verify_source_accounting(audit, source):
         or audit["source_rows"] != sum(native.values())
         or audit["source_layout"] != source["layout"]
         or audit["source_sha256"] != source["source_sha256"]
+        or audit.get("source_schema_id") != source.get("schema_id")
         or dict(totals) != FAMILY_COUNTS or audit["source_family_counts"] != FAMILY_COUNTS):
         raise ValueError("Source packaging/accounting mismatch")
     if source["layout"] == CLASS_LAYOUT:
@@ -247,7 +310,7 @@ def load_store(paths, source, view, cache):
     verify(target)
     audit = read_json(target/"audit.json")
     if (audit["source_sha256"] != source["source_sha256"] or
-        audit["features"] != list(VIEWS[view]) or audit["hash_mod"] != HASH_MOD or
+        audit["features"] != list(layout_views(source["layout"])[view]) or audit["hash_mod"] != HASH_MOD or
         audit.get("source_layout") != source["layout"]):
         raise ValueError("Cache identity mismatch")
     verify_source_accounting(audit,source)
@@ -262,9 +325,17 @@ def main():
     args = parser.parse_args()
     files = source_files(args.inspect)
     layout = identify_layout(files)
-    for p in files:
-        checked_header(p, VIEWS["rich"], directory_label(p) if layout == CLASS_LAYOUT else None)
-    print(f"Packaging PASS: {layout}; {len(files)} CSVs; all rich-view headers verified.", flush=True)
+    validate_headers(files, layout)
+    views = layout_views(layout)
+    print(f"Packaging PASS: {layout}; {len(files)} CSVs; "
+          f"rich={len(views['rich'])}, compact={len(views['compact'])} features.", flush=True)
+    if layout == CLASS_LAYOUT:
+        import json
+        print("Counting source records before expensive preprocessing...", flush=True)
+        counts = class_layout_counts(files)
+        print("Data-only count audit:", json.dumps(counts, sort_keys=True), flush=True)
+        require_published_counts(counts)
+        print("Preliminary Table 3 family counts PASS.", flush=True)
     print("Full source-family counts and hashes will be validated during ingestion before training.", flush=True)
 
 
