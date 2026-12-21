@@ -26,6 +26,33 @@ NATIVE = {
             "SqlInjection", "Uploading_Attack", "XSS"],
 }
 LABEL_MAP = {label: family for family, labels in NATIVE.items() for label in labels}
+# 309-file, 39-feature release: source-only header/count audit supplied by
+# researcher on 2026-12-21, before any v0.7 training. Not Table 3 counts.
+CLASS_NATIVE_COUNTS = {
+    "Backdoor_Malware": 3218, "BenignTraffic": 1098191, "BrowserHijacking": 5859,
+    "CommandInjection": 5409, "DDoS-ACK_Fragmentation": 285075,
+    "DDoS-HTTP_Flood": 28790, "DDoS-ICMP_Flood": 7200501,
+    "DDoS-ICMP_Fragmentation": 452490, "DDoS-PSHACK_Flood": 4094772,
+    "DDoS-RSTFINFlood": 4045279, "DDoS-SYN_Flood": 4059179,
+    "DDoS-SlowLoris": 23426, "DDoS-SynonymousIP_Flood": 3598133,
+    "DDoS-TCP_Flood": 4497649, "DDoS-UDP_Flood": 5412231,
+    "DDoS-UDP_Fragmentation": 286925, "DNS_Spoofing": 178898,
+    "DictionaryBruteForce": 13064, "DoS-HTTP_Flood": 71861,
+    "DoS-SYN_Flood": 2028836, "DoS-TCP_Flood": 2671430, "DoS-UDP_Flood": 3072993,
+    "MITM-ArpSpoofing": 307560, "Mirai-greeth_flood": 991834,
+    "Mirai-greip_flood": 751646, "Mirai-udpplain": 890574,
+    "Recon-HostDiscovery": 134378, "Recon-OSScan": 98259, "Recon-PingSweep": 2262,
+    "Recon-PortScan": 82284, "SqlInjection": 5245, "Uploading_Attack": 1252,
+    "VulnerabilityScan": 373351, "XSS": 3846,
+}
+CLASS_FAMILY_COUNTS = {family:sum(CLASS_NATIVE_COUNTS[label] for label in labels)
+                       for family, labels in NATIVE.items()}
+CLASS_COUNT_LOCK = "classdir39-observed-46776700-20261221"
+PART_COUNT_LOCK = "table3-part46-46686579"
+# Corroborated by independent published data-preparation reports.
+# The same full-39 finite-row filter is applied BEFORE hash bucketing in both views.
+CLASS_EXPECTED_INVALID_ROWS = 1040
+
 COMPACT = ("flow_duration", "Header_Length", "Protocol Type", "Duration", "Rate",
            "fin_flag_number", "syn_flag_number", "rst_flag_number", "psh_flag_number",
            "ack_flag_number", "ack_count", "syn_count", "Min", "Max", "AVG", "Std")
