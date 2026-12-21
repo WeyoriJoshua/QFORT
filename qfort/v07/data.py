@@ -2,6 +2,8 @@
 
 No CSV merging, raw copying or public release of feature-derived arrays.
 """
+import argparse
+import csv
 from collections import Counter
 from contextlib import closing
 from pathlib import Path
@@ -17,43 +19,111 @@ from .protocol import (SOURCE, DOWNLOAD, PAPER, LABEL_MAP, FAMILY_COUNTS,
                        VIEWS, HASH_MOD, HASH_KEY)
 
 
+PART_COUNT = 169
+CLASS_FILE_COUNT = 309
+PART_LAYOUT = "row_labeled_part_csv"
+CLASS_LAYOUT = "class_directory_pcap_csv"
+
+
+def canonical_native(value):
+    return next((label for label in LABEL_MAP if label.casefold() == value.strip().casefold()), None)
+
+
+def directory_label(path):
+    """Only recognized original class-directory names provide labels."""
+    folder = path.parent.name
+    label = "BenignTraffic" if folder.casefold() == "benign_final" else canonical_native(folder)
+    if label is None:
+        raise ValueError(f"Unexpected class directory: {folder}")
+    return label
+
+
+def identify_layout(paths):
+    if paths and all(p.name.casefold().startswith("part-") for p in paths):
+        return PART_LAYOUT
+    if paths and all(p.name.casefold().endswith(".pcap.csv") for p in paths):
+        return CLASS_LAYOUT
+    raise ValueError("Mixed or unrecognized CSV packaging: use a single original CICIoT2023 CSV root")
+
+
 def source_files(root):
     root = Path(root).resolve()
-    paths = sorted(root.rglob("*.csv"))
-    if len(paths) != 169 or any(not p.name.startswith("part-") for p in paths):
-        raise ValueError("Expected the 169 original part-*.csv shards in the extracted CSV directory")
-    if len(set(p.name for p in paths)) != len(paths):
-        raise ValueError("Duplicate shard names")
+    if not root.is_dir():
+        raise ValueError("CSV root is not a directory")
+    paths = sorted(root.rglob("*.csv"), key=lambda p:p.relative_to(root).as_posix().casefold())
+    layout = identify_layout(paths)
+    if layout == PART_LAYOUT:
+        if len(paths) != PART_COUNT:
+            raise ValueError(f"Expected {PART_COUNT} original part shards; found {len(paths)}")
+        keys = [p.name.casefold() for p in paths]
+    else:
+        if len(paths) != CLASS_FILE_COUNT:
+            raise ValueError(f"Expected {CLASS_FILE_COUNT} class-organized .pcap.csv files; found {len(paths)}")
+        labels = [directory_label(p) for p in paths]
+        if set(labels) != set(LABEL_MAP):
+            raise ValueError(f"Missing native class directories: {sorted(set(LABEL_MAP)-set(labels))}")
+        # Reject duplicate copies under nested roots, even when directory caps differ.
+        if len({p.parent.resolve() for p in paths}) != len(LABEL_MAP):
+            raise ValueError("Expected one directory for each original native class")
+        keys = [f"{label}/{p.name.casefold()}" for p,label in zip(paths,labels)]
+    if len(set(keys)) != len(keys):
+        raise ValueError("Duplicate original shard identities")
     return paths
 
 
 def fingerprint_source(paths):
     from hashlib import sha256
     import json
+    layout = identify_layout(paths)
     files = []
     for p in paths:
-        print(f"Hashing {p.name}", flush=True)
-        files.append(dict(name=p.name, bytes=p.stat().st_size, sha256=digest(p)))
+        label = directory_label(p) if layout == CLASS_LAYOUT else None
+        name = f"{p.parent.name}/{p.name}" if layout == CLASS_LAYOUT else p.name
+        print(f"Hashing {name}", flush=True)
+        files.append(dict(name=name, native_label=label, bytes=p.stat().st_size, sha256=digest(p)))
     return dict(dataset="ciciot2023", publisher=SOURCE, download=DOWNLOAD,
-                paper=PAPER, files=files,
+                paper=PAPER, layout=layout, files=files,
                 source_sha256=sha256(json.dumps(files, sort_keys=True).encode()).hexdigest(),
-                integrity="Observed SHA-256 per original shard; no publisher checksum asserted")
+                integrity="Observed SHA-256 per original shard and label identity; no publisher checksum asserted")
 
 
-def read_chunks(path, features, chunksize=100000):
-    header = pd.read_csv(path, nrows=0).columns
-    names = {str(c).strip(): c for c in header}
-    if len(names) != len(header) or not set((*features, "label")).issubset(names):
-        raise ValueError(f"Unexpected original CSV columns: {path.name}")
-    with pd.read_csv(path, usecols=[names[c] for c in (*features, "label")],
-                             dtype={names[c]: "float64" for c in features},
-                             chunksize=chunksize) as reader:
+def header_key(value):
+    key = str(value).strip().casefold()
+    # Known spelling variation of the same documented magnitude feature.
+    return "magnitue" if key == "magnitude" else key
+
+
+def checked_header(path, features, native_label=None):
+    with path.open("r", encoding="utf-8-sig", newline="") as f:
+        header = next(csv.reader(f), [])
+    names = {header_key(c): c for c in header}
+    missing = [c for c in features if header_key(c) not in names]
+    if len(names) != len(header) or missing or (native_label is None and "label" not in names):
+        raise ValueError(f"Unexpected original CSV columns: {path.name}; missing={missing}; label column={'label' in names}")
+    return names
+
+
+def read_chunks(path, features, chunksize=100000, native_label=None):
+    names = checked_header(path, features, native_label)
+    if native_label is not None and native_label not in LABEL_MAP:
+        raise ValueError(f"Unknown directory label: {native_label}")
+    actual = [names[header_key(c)] for c in features]
+    label_column = names.get("label")
+    columns = actual + ([label_column] if label_column is not None else [])
+    normalized = {v:k for k,v in zip(features, actual)}
+    with pd.read_csv(path, usecols=columns,
+                     dtype={c:"float64" for c in actual}, chunksize=chunksize) as reader:
         for chunk in reader:
-            chunk.columns = [str(c).strip() for c in chunk.columns]
-            labels = chunk.label.astype("string").str.strip()
-            if labels.isna().any() or not labels.isin(LABEL_MAP).all():
-                raise ValueError(f"Unknown or missing native labels: {path.name}")
-            x = chunk[list(features)].to_numpy(dtype="<f4", copy=True)
+            if label_column is None:
+                labels = pd.Series(native_label, index=chunk.index, dtype="string")
+            else:
+                lookup = {label.casefold():label for label in LABEL_MAP}
+                labels = chunk[label_column].astype("string").str.strip().str.casefold().map(lookup)
+                if labels.isna().any():
+                    raise ValueError(f"Unknown or missing native labels: {path.name}")
+                if native_label is not None and not (labels == native_label).all():
+                    raise ValueError(f"CSV label disagrees with class directory: {path.name}")
+            x = chunk.rename(columns=normalized)[list(features)].to_numpy(dtype="<f4", copy=True)
             if not np.isfinite(x).all():
                 raise ValueError(f"Nonfinite features in {path.name}")
             x[x == 0] = 0.
@@ -75,6 +145,7 @@ def build_cache(paths, source, view, target):
     cmap = {c: i for i, c in enumerate(classes)}
     observed = Counter()
     selected = Counter()
+    file_rows = {}
     with tempfile.TemporaryDirectory(prefix="qfort07_", dir=target.parent) as tmp:
         tmp = Path(tmp)
         result = tmp/"sealed"; result.mkdir()
@@ -83,8 +154,10 @@ def build_cache(paths, source, view, target):
             con.execute("PRAGMA synchronous=NORMAL")
             con.execute("CREATE TABLE g (x BLOB NOT NULL,c INT NOT NULL,n INT NOT NULL,PRIMARY KEY(x,c)) WITHOUT ROWID")
             for path, identity in zip(paths, source["files"]):
-                for x, labels in read_chunks(path, features):
+                rows_read = 0
+                for x, labels in read_chunks(path, features, native_label=identity["native_label"]):
                     observed.update(labels.tolist())
+                    rows_read += len(labels)
                     keep = bucket_mask(x)
                     if not keep.any():
                         continue
@@ -97,6 +170,7 @@ def build_cache(paths, source, view, target):
                     con.executemany("INSERT INTO g VALUES (?,?,?) ON CONFLICT(x,c) DO UPDATE SET n=n+excluded.n",
                                     ((v.tobytes(), int(c), int(n)) for v,c,n in zip(a,grouped.c,grouped.n)))
                     con.commit()
+                file_rows[identity["name"]] = rows_read
                 if digest(path) != identity["sha256"]:
                     raise ValueError("CSV changed during ingestion")
                 print(f"{view}: ingested {path.name}, {sum(observed.values()):,} source rows", flush=True)
@@ -124,7 +198,8 @@ def build_cache(paths, source, view, target):
             if i != groups or audit["class_rows"] != dict(selected):
                 raise ArithmeticError("Selected group counts mismatch")
             x.flush(); hist.flush(); del x, hist
-        audit.update(source_sha256=source["source_sha256"], source_rows=sum(observed.values()),
+        audit.update(source_sha256=source["source_sha256"], source_layout=source["layout"],
+                     source_rows=sum(observed.values()), source_file_rows=file_rows,
                      source_native_counts=dict(observed), source_family_counts=dict(totals),
                      features=list(features), view=view, hash_mod=HASH_MOD,
                      group_definition="exact raw float32 selected-feature equality",
@@ -134,6 +209,36 @@ def build_cache(paths, source, view, target):
         result.rename(target)
 
 
+def verify_source_accounting(audit, source):
+    """Reconcile manifest file identities, native/family totals and row counts."""
+    native = audit["source_native_counts"]
+    totals = Counter()
+    if set(native) != set(LABEL_MAP) or any(type(n) is not int or n <= 0 for n in native.values()):
+        raise ValueError("Invalid native source counts")
+    for label, count in native.items():
+        totals[LABEL_MAP[label]] += count
+    file_rows = audit["source_file_rows"]
+    files = source["files"]
+    if (len(files) != (CLASS_FILE_COUNT if source["layout"] == CLASS_LAYOUT else PART_COUNT)
+        or source["layout"] not in (CLASS_LAYOUT, PART_LAYOUT)
+        or len({f["name"] for f in files}) != len(files)
+        or set(file_rows) != {f["name"] for f in files}
+        or any(type(n) is not int or n < 0 for n in file_rows.values())
+        or sum(file_rows.values()) != sum(native.values())
+        or audit["source_rows"] != sum(native.values())
+        or audit["source_layout"] != source["layout"]
+        or audit["source_sha256"] != source["source_sha256"]
+        or dict(totals) != FAMILY_COUNTS or audit["source_family_counts"] != FAMILY_COUNTS):
+        raise ValueError("Source packaging/accounting mismatch")
+    if source["layout"] == CLASS_LAYOUT:
+        check = Counter()
+        for f in files:
+            if f["native_label"] not in LABEL_MAP:
+                raise ValueError("Unknown class-folder manifest label")
+            check[f["native_label"]] += file_rows[f["name"]]
+        if dict(check) != native:
+            raise ValueError("Per-file and native-label counts disagree")
+
 def load_store(paths, source, view, cache):
     cache = Path(cache); cache.mkdir(parents=True, exist_ok=True)
     target = cache/f"ciciot2023_{view}_{source['source_sha256']}"
@@ -142,8 +247,26 @@ def load_store(paths, source, view, cache):
     verify(target)
     audit = read_json(target/"audit.json")
     if (audit["source_sha256"] != source["source_sha256"] or
-        audit["features"] != list(VIEWS[view]) or audit["hash_mod"] != HASH_MOD):
+        audit["features"] != list(VIEWS[view]) or audit["hash_mod"] != HASH_MOD or
+        audit.get("source_layout") != source["layout"]):
         raise ValueError("Cache identity mismatch")
+    verify_source_accounting(audit,source)
     return Store(np.load(target/"features.npy", mmap_mode="r", allow_pickle=False),
                  np.load(target/"histograms.npy", mmap_mode="r", allow_pickle=False),
                  sorted(FAMILY_COUNTS), audit)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Inspect original CICIoT2023 packaging and headers")
+    parser.add_argument("--inspect", required=True, type=Path)
+    args = parser.parse_args()
+    files = source_files(args.inspect)
+    layout = identify_layout(files)
+    for p in files:
+        checked_header(p, VIEWS["rich"], directory_label(p) if layout == CLASS_LAYOUT else None)
+    print(f"Packaging PASS: {layout}; {len(files)} CSVs; all rich-view headers verified.", flush=True)
+    print("Full source-family counts and hashes will be validated during ingestion before training.", flush=True)
+
+
+if __name__ == "__main__":
+    main()
