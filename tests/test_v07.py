@@ -8,9 +8,10 @@ import numpy as np
 import pandas as pd
 
 from qfort.v07.data import (bucket_mask, read_chunks, build_cache, fingerprint_source,
-                            source_files, directory_label, identify_layout, CLASS_LAYOUT, verify_source_accounting)
+                            source_files, directory_label, identify_layout, CLASS_LAYOUT, verify_source_accounting,
+                            validate_headers, physical_csv_rows, class_layout_counts, require_published_counts)
 from qfort.v07.protocol import (LABEL_MAP, FAMILY_COUNTS, PROFILE, MODELS, METHODS,
-                                COMPACT_MODELS, COMPACT_METHODS, VIEWS)
+                                COMPACT_MODELS, COMPACT_METHODS, VIEWS, CLASS_VIEWS, CLASS_NATIVE_FEATURES)
 from qfort.v07.audit import check_cell, expected_keys
 from qfort.v02.io import read_json
 from qfort.v05.evaluation import evaluate_views, threshold
@@ -24,6 +25,12 @@ class DataTests(unittest.TestCase):
         self.assertEqual(len(VIEWS["rich"]),45)
         self.assertEqual(len(VIEWS["compact"]),16)
         self.assertTrue(set(VIEWS["compact"])<set(VIEWS["rich"]))
+        self.assertEqual(len(CLASS_NATIVE_FEATURES),39)
+        self.assertEqual(len(CLASS_VIEWS["rich"]),38)
+        self.assertEqual(len(CLASS_VIEWS["compact"]),15)
+        self.assertTrue(set(CLASS_VIEWS["compact"])<set(CLASS_VIEWS["rich"]))
+        self.assertNotIn("IAT",CLASS_VIEWS["rich"])
+        self.assertIn("Time_To_Live",CLASS_VIEWS["compact"])
         manifest=dict(views=["rich","compact"],profile=PROFILE,
             models={"rich":MODELS,"compact":COMPACT_MODELS},
             methods={"rich":METHODS,"compact":COMPACT_METHODS})
@@ -105,7 +112,7 @@ class DataTests(unittest.TestCase):
             self.assertEqual(source["files"][0]["native_label"],"BenignTraffic")
             self.assertEqual(source["files"][0]["name"],"Benign_Final/shard.pcap.csv")
             counts={"benign":2,"bruteforce":1}
-            with patch("qfort.v07.data.VIEWS",{"test":("x","y")}), patch("qfort.v07.data.FAMILY_COUNTS",counts), patch("qfort.v07.data.LABEL_MAP",{"BenignTraffic":"benign","DictionaryBruteForce":"bruteforce"}):
+            with patch("qfort.v07.data.CLASS_VIEWS",{"test":("x","y")}), patch("qfort.v07.data.FAMILY_COUNTS",counts), patch("qfort.v07.data.LABEL_MAP",{"BenignTraffic":"benign","DictionaryBruteForce":"bruteforce"}):
                 build_cache(files,source,"test",root/"cache")
                 with patch("qfort.v07.data.CLASS_FILE_COUNT",2):
                     evidence=read_json(root/"cache"/"audit.json")
@@ -115,6 +122,29 @@ class DataTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         verify_source_accounting(evidence,source)
             np.testing.assert_array_equal(np.load(root/"cache"/"histograms.npy"),[[2,1]])
+
+    def test_39_feature_export_and_count_gate(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);paths=[]
+            for dirname in ("Benign_Final","DictionaryBruteForce"):
+                folder=root/dirname;folder.mkdir()
+                p=folder/"test.pcap.csv";paths.append(p)
+                # CRLF plus final row without newline.
+                p.write_bytes((",".join(CLASS_NATIVE_FEATURES)+"\r\n"+",".join(["1"]*39)+"\r\n"+",".join(["2"]*39)).encode())
+                self.assertEqual(physical_csv_rows(p),2)
+            validate_headers(paths,CLASS_LAYOUT)
+            chunks=list(read_chunks(paths[0],CLASS_VIEWS["rich"],native_label="BenignTraffic"))
+            self.assertEqual(chunks[0][0].shape,(2,38))
+            counts=class_layout_counts(paths)
+            self.assertEqual(counts["total"],4)
+            with self.assertRaisesRegex(ValueError,"differs from Table 3"):
+                require_published_counts(counts)
+            with patch("qfort.v07.data.FAMILY_COUNTS",{"benign":2,"bruteforce":2}), patch("qfort.v07.data.LABEL_MAP",{"BenignTraffic":"benign","DictionaryBruteForce":"bruteforce"}):
+                require_published_counts(counts)
+            # Missing IAT violates the export schema even though it is excluded from modeling.
+            paths[0].write_text(",".join(f for f in CLASS_NATIVE_FEATURES if f!="IAT")+"\n")
+            with self.assertRaisesRegex(ValueError,"exact 39-feature"):
+                validate_headers(paths,CLASS_LAYOUT)
 
     def test_unknown_label_fails(self):
         with tempfile.TemporaryDirectory() as d:
