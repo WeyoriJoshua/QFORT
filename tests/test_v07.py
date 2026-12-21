@@ -7,10 +7,12 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from qfort.v07.data import bucket_mask, read_chunks, build_cache, fingerprint_source
+from qfort.v07.data import (bucket_mask, read_chunks, build_cache, fingerprint_source,
+                            source_files, directory_label, identify_layout, CLASS_LAYOUT, verify_source_accounting)
 from qfort.v07.protocol import (LABEL_MAP, FAMILY_COUNTS, PROFILE, MODELS, METHODS,
                                 COMPACT_MODELS, COMPACT_METHODS, VIEWS)
 from qfort.v07.audit import check_cell, expected_keys
+from qfort.v02.io import read_json
 from qfort.v05.evaluation import evaluate_views, threshold
 from qfort.v07.protocol import PRIORS
 
@@ -50,6 +52,69 @@ class DataTests(unittest.TestCase):
                 build_cache([p,q],source,"test",root/"cache")
             hist=np.load(root/"cache"/"histograms.npy")
             np.testing.assert_array_equal(hist,[[2,1]])
+
+    def test_class_directories_recognized(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for label in LABEL_MAP:
+                folder=root/("Benign_Final" if label=="BenignTraffic" else label.upper())
+                folder.mkdir()
+                (folder/"shard.pcap.csv").write_text("x,y\n1,2\n")
+            # Fill a recognized folder with enough uniquely named shards.
+            for i in range(309-len(LABEL_MAP)):
+                (root/"Benign_Final"/f"shard_{i}.pcap.csv").write_text("x,y\n1,2\n")
+            paths=source_files(root)
+            self.assertEqual(len(paths),309)
+            self.assertEqual(identify_layout(paths),CLASS_LAYOUT)
+            self.assertEqual(set(map(directory_label,paths)),set(LABEL_MAP))
+            (root/"part-extra.csv").write_text("x,y,label\n1,2,BenignTraffic\n")
+            with self.assertRaises(ValueError):
+                source_files(root)
+
+    def test_class_directory_missing_label_with_header_aliases(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder=Path(d)/"Benign_Final"
+            folder.mkdir()
+            p=folder/"BenignTraffic.pcap.csv"
+            p.write_text(" Protocol type ,Magnitude\n6,10\n")
+            chunks=list(read_chunks(p,("Protocol Type","Magnitue"),native_label=directory_label(p)))
+            np.testing.assert_array_equal(chunks[0][0],[[6,10]])
+            self.assertEqual(chunks[0][1].tolist(),["BenignTraffic"])
+            # Filename packaging with no label is not accepted as mixed part format.
+            with self.assertRaises(ValueError):
+                list(read_chunks(p,("Protocol Type","Magnitue")))
+
+    def test_class_directory_label_mismatch_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"wrong.pcap.csv"
+            p.write_text("x,label\n1,DictionaryBruteForce\n")
+            with self.assertRaisesRegex(ValueError,"disagrees"):
+                list(read_chunks(p,("x",),native_label="BenignTraffic"))
+
+    def test_class_directory_cache_preserves_conflicts(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            a=np.arange(32,dtype=np.float32).reshape(16,2)
+            first=a[bucket_mask(a)][0]
+            files=[]
+            for folder, n in (("Benign_Final",2),("DictionaryBruteForce",1)):
+                target=root/folder;target.mkdir()
+                p=target/"shard.pcap.csv";files.append(p)
+                pd.DataFrame([first]*n,columns=["x","y"]).to_csv(p,index=False)
+            source=fingerprint_source(files)
+            self.assertEqual(source["files"][0]["native_label"],"BenignTraffic")
+            self.assertEqual(source["files"][0]["name"],"Benign_Final/shard.pcap.csv")
+            counts={"benign":2,"bruteforce":1}
+            with patch("qfort.v07.data.VIEWS",{"test":("x","y")}), patch("qfort.v07.data.FAMILY_COUNTS",counts), patch("qfort.v07.data.LABEL_MAP",{"BenignTraffic":"benign","DictionaryBruteForce":"bruteforce"}):
+                build_cache(files,source,"test",root/"cache")
+                with patch("qfort.v07.data.CLASS_FILE_COUNT",2):
+                    evidence=read_json(root/"cache"/"audit.json")
+                    verify_source_accounting(evidence,source)
+                    evidence["source_file_rows"]["Benign_Final/shard.pcap.csv"]+=1
+                    evidence["source_file_rows"]["DictionaryBruteForce/shard.pcap.csv"]-=1
+                    with self.assertRaises(ValueError):
+                        verify_source_accounting(evidence,source)
+            np.testing.assert_array_equal(np.load(root/"cache"/"histograms.npy"),[[2,1]])
 
     def test_unknown_label_fails(self):
         with tempfile.TemporaryDirectory() as d:
