@@ -63,12 +63,16 @@ def fit_sgd(model, x, y, ids, seed, lr, epochs=1, mu=0., weights=None,
     return snapshot(model), steps
 
 
-def inverse_global_weights(y, classes):
+def local_balanced_weights(y, classes):
+    """Equal total training loss coefficient for each locally observed class."""
     counts = torch.bincount(y, minlength=classes).float()
-    if (counts <= 0).any():
-        raise ValueError("Missing global class")
-    # Balanced empirical objective. Priors use sampled training rows ONLY.
-    return len(y)/(classes*counts)
+    active = counts > 0
+    if not active.any():
+        raise ValueError("Empty local class histogram")
+    w = torch.zeros_like(counts)
+    w[active] = len(y)/(int(active.sum())*counts[active])
+    return w
+
 
 
 class FederatedOptimizer:
@@ -81,7 +85,6 @@ class FederatedOptimizer:
         d, _ = flatten([self.base], self.base)
         self.c = np.zeros(d.shape[1], dtype=np.float64)
         self.ci = np.zeros((clients,d.shape[1]), dtype=np.float64)
-        self.weights = inverse_global_weights(y, classes) if method == "class_balanced" else None
         self.payload = sum(t.numel()*t.element_size() for t in self.base.values())
 
     def round(self, model, x, y, pools, xr, yr, faults, fault, seed, rnd, lr):
@@ -91,7 +94,7 @@ class FederatedOptimizer:
             model.load_state_dict(self.base)
             state, k = fit_sgd(model,x,y,ids,seed+1009*rnd+i,lr,
                                mu=PROX_MU if method=="fedprox" else 0.,
-                               weights=self.weights,
+                               weights=local_balanced_weights(y[ids],self.classes) if method=="class_balanced" else None,
                                correction=self.c-self.ci[i] if method=="scaffold" else None)
             if i in faults:
                 state = perturb(state,self.base,seed,rnd,i,fault)
@@ -119,7 +122,4 @@ class FederatedOptimizer:
         # Include float64 control vectors in both directions for SCAFFOLD.
         log["model_control_bytes"] = int(2*len(pools)*(self.payload+
             (self.c.nbytes if method=="scaffold" else 0)))
-        # Per-campaign once-off class histogram reports and class weight broadcasts.
-        if method=="class_balanced" and rnd==0:
-            log["model_control_bytes"] += len(pools)*self.classes*(8+4)
         return log
