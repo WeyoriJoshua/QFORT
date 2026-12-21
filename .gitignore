@@ -19,3 +19,6 @@ results/**/checkpoints/
 /data/*_MOHANAD_A4706/
 /data/*.zip
 /published_results/*.zip
+
+# Original class-organized CICIoT2023 dataset
+/data/CSV/
