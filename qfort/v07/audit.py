@@ -82,8 +82,12 @@ def audit(run):
     for view in manifest["views"]:
         base=run/view;data=read_json(base/"data_audit.json")
         if not synthetic:
-            from .data import verify_source_accounting
-            verify_source_accounting(data,manifest["source"])
+            from .data import verify_source_accounting, layout_views, schema_id
+            source=manifest["source"]
+            expected={k:list(v) for k,v in layout_views(source["layout"]).items()}
+            if manifest["feature_schemas"] != expected or source["feature_schemas"] != expected or source["schema_id"]!=schema_id(source["layout"]) or data["features"] != expected[view]:
+                raise ValueError("Feature-export schema mismatch")
+            verify_source_accounting(data,source)
             if audits:
                 previous=next(iter(audits.values()))["data"]
                 for field in ("source_file_rows","source_native_counts","source_family_counts","source_sha256"):
