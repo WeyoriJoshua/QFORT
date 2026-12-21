@@ -73,3 +73,25 @@ The launcher runs tests, synthetic preflight, data qualification, the full
 campaign, archived-score audit, aggregate-only publication staging and local
 ZIP/hash. The 900 planned runs are not results; no previous datasets are
 trained again. Do not publish raw CSVs, score arrays, memberships or ZIPs.
+
+## v0.7 prospectively locked stronger-comparator benchmark (Windows)
+
+See [the v0.7 protocol](docs/V07_PROTOCOL.md). A separate CICIoT2023 source
+acquisition, 1,500 federated cells and 100 pooled/local controls are planned,
+not yet measured. FedProx, SCAFFOLD and local class-balanced SGD are compared
+under matched vanilla-SGD conditions. Source-count checks, tested group-cache
+accounting and a mandatory synthetic integration gate precede actual training.
+Download the original CSV shards via the [official CIC portal](https://cicresearch.ca/IOTDataset/CIC_IOT_Dataset2023/), then:
+
+```powershell
+git pull --ff-only origin main
+.\RUN_V07.ps1 -CsvDir "K:\CICIoT2023\CSV" -Workspace "K:\QFORT_v07"
+```
+
+Replace the CSV directory with your actual extracted shard location. No raw
+features, memberships, scores or caches are copied to the repository. The
+launcher seals a private full run and writes a separate reviewed-metric
+aggregate ZIP for publication review. Do not publish results as validated
+until the audit passes and the evidence is reviewed. This is a simulated
+client/quantum experiment; the finite retained feature-group bucket is not the
+full population and does not imply a deployment, privacy or quantum advantage.
