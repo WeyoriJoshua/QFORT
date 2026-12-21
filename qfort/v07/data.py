@@ -16,7 +16,9 @@ import pandas as pd
 from qfort.v02.io import digest, read_json, seal, verify, write_json
 from qfort.v05.data import Store, histogram_audit
 from .protocol import (SOURCE, DOWNLOAD, PAPER, LABEL_MAP, FAMILY_COUNTS,
-                       VIEWS, CLASS_VIEWS, CLASS_NATIVE_FEATURES, HASH_MOD, HASH_KEY)
+                       VIEWS, CLASS_VIEWS, CLASS_NATIVE_FEATURES, CLASS_NATIVE_COUNTS,
+                       CLASS_EXPECTED_INVALID_ROWS, CLASS_COUNT_LOCK, PART_COUNT_LOCK,
+                       HASH_MOD, HASH_KEY)
 
 
 PART_COUNT = 169
@@ -39,6 +41,33 @@ def schema_id(layout):
     if layout == CLASS_LAYOUT:
         return "class_directory39_excluding_iat"
     raise ValueError(f"Unknown source layout: {layout}")
+
+
+def count_spec(layout):
+    """The two releases have distinct immutable source-population identities."""
+    if layout == PART_LAYOUT:
+        return dict(id=PART_COUNT_LOCK, raw_family_counts=dict(FAMILY_COUNTS),
+                    raw_native_counts=None, expected_invalid_rows=0,
+                    published_table3_match=True, finite_policy="strict selected-feature finite values")
+    if layout == CLASS_LAYOUT:
+        families = Counter()
+        for label, count in CLASS_NATIVE_COUNTS.items():
+            families[LABEL_MAP[label]] += count
+        return dict(id=CLASS_COUNT_LOCK, raw_family_counts=dict(families),
+                    raw_native_counts=dict(CLASS_NATIVE_COUNTS),
+                    expected_invalid_rows=CLASS_EXPECTED_INVALID_ROWS,
+                    published_table3_match=False,
+                    finite_policy="complete case across all 39 native fields in both views")
+    raise ValueError(f"Unknown source layout: {layout}")
+
+
+def verify_raw_counts(native, families, layout):
+    spec = count_spec(layout)
+    if (set(native) != set(LABEL_MAP) or any(type(n) is not int or n <= 0 for n in native.values())
+        or dict(families) != spec["raw_family_counts"]
+        or (spec["raw_native_counts"] is not None and dict(native) != spec["raw_native_counts"])):
+        raise ValueError(f"Source-specific raw counts mismatch for {spec['id']}; "
+                         f"native={dict(native)}; families={dict(families)}")
 
 
 def canonical_native(value):
@@ -100,6 +129,7 @@ def fingerprint_source(paths):
     return dict(dataset="ciciot2023", publisher=SOURCE, download=DOWNLOAD,
                 paper=PAPER, layout=layout, schema_id=schema_id(layout), files=files,
                 feature_schemas={k:list(v) for k,v in layout_views(layout).items()},
+                count_spec=count_spec(layout),
                 source_sha256=sha256(json.dumps(files, sort_keys=True).encode()).hexdigest(),
                 integrity="Observed SHA-256 per original shard and label identity; no publisher checksum asserted")
 
@@ -157,14 +187,14 @@ def class_layout_counts(paths):
                 total=sum(native.values()), counting="physical records excluding headers; numeric flat CSV")
 
 
-def require_published_counts(counts):
-    # Do not treat a different export as the reported Table 3 population.
-    if set(counts["native"]) != set(LABEL_MAP) or any(n <= 0 for n in counts["native"].values()) or counts["families"] != FAMILY_COUNTS:
-        raise ValueError("Observed release differs from Table 3 counts. Stop before training; "
-                         "share the printed count audit for a prospective source-specific decision.")
+def require_class_counts(counts):
+    verify_raw_counts(counts["native"], counts["families"], CLASS_LAYOUT)
+    if counts["total"] != sum(counts["native"].values()):
+        raise ValueError("Preliminary source row total mismatch")
 
 
-def read_chunks(path, features, chunksize=100000, native_label=None):
+def iter_numeric_chunks(path, features, chunksize=100000, native_label=None):
+    """Parse without silently coercing malformed numeric strings to missing."""
     names = checked_header(path, features, native_label)
     if native_label is not None and native_label not in LABEL_MAP:
         raise ValueError(f"Unknown directory label: {native_label}")
@@ -172,23 +202,46 @@ def read_chunks(path, features, chunksize=100000, native_label=None):
     label_column = names.get("label")
     columns = actual + ([label_column] if label_column is not None else [])
     normalized = {v:k for k,v in zip(features, actual)}
+    lookup = {label.casefold():label for label in LABEL_MAP}
     with pd.read_csv(path, usecols=columns,
                      dtype={c:"float64" for c in actual}, chunksize=chunksize) as reader:
         for chunk in reader:
             if label_column is None:
                 labels = pd.Series(native_label, index=chunk.index, dtype="string")
             else:
-                lookup = {label.casefold():label for label in LABEL_MAP}
                 labels = chunk[label_column].astype("string").str.strip().str.casefold().map(lookup)
                 if labels.isna().any():
                     raise ValueError(f"Unknown or missing native labels: {path.name}")
                 if native_label is not None and not (labels == native_label).all():
                     raise ValueError(f"CSV label disagrees with class directory: {path.name}")
-            x = chunk.rename(columns=normalized)[list(features)].to_numpy(dtype="<f4", copy=True)
-            if not np.isfinite(x).all():
-                raise ValueError(f"Nonfinite features in {path.name}")
+            with np.errstate(over="ignore",invalid="ignore"):
+                x = chunk.rename(columns=normalized)[list(features)].to_numpy(dtype="<f4", copy=True)
             x[x == 0] = 0.
             yield x, labels
+
+
+def read_chunks(path, features, chunksize=100000, native_label=None):
+    """Legacy strict reader used by row-labeled releases and small fixtures."""
+    for x, labels in iter_numeric_chunks(path, features, chunksize, native_label):
+        if not np.isfinite(x).all():
+            raise ValueError(f"Nonfinite features in {path.name}")
+        yield x, labels
+
+
+def release_chunks(path, features, layout, native_label):
+    """For class-directory export, use a common complete-case mask over all 39 fields.
+
+    Returns all parsed labels, selected model inputs, and the raw-row validity mask.
+    Nonfinite cells are counted in the unprojected feature schema, before grouping.
+    """
+    validation = CLASS_NATIVE_FEATURES if layout == CLASS_LAYOUT else features
+    column_ids = [validation.index(f) for f in features]
+    for x, labels in iter_numeric_chunks(path, validation, native_label=native_label):
+        bad = ~np.isfinite(x)
+        valid = ~bad.any(axis=1)
+        if layout == PART_LAYOUT and not valid.all():
+            raise ValueError(f"Nonfinite features in {path.name}")
+        yield x[:,column_ids], labels, valid, dict(zip(validation,bad.sum(axis=0).astype(int).tolist()))
 
 
 def bucket_mask(x):
@@ -202,11 +255,17 @@ def bucket_mask(x):
 def build_cache(paths, source, view, target):
     target = Path(target)
     features = layout_views(source["layout"])[view]
-    classes = sorted(FAMILY_COUNTS)
+    spec = count_spec(source["layout"])
+    if source["count_spec"] != spec:
+        raise ValueError("Count-lock identity mismatch")
+    classes = sorted(spec["raw_family_counts"])
     cmap = {c: i for i, c in enumerate(classes)}
     observed = Counter()
     selected = Counter()
     file_rows = {}
+    invalid_file_rows = {}
+    invalid_native = Counter()
+    invalid_cells = Counter()
     with tempfile.TemporaryDirectory(prefix="qfort07_", dir=target.parent) as tmp:
         tmp = Path(tmp)
         result = tmp/"sealed"; result.mkdir()
@@ -216,9 +275,16 @@ def build_cache(paths, source, view, target):
             con.execute("CREATE TABLE g (x BLOB NOT NULL,c INT NOT NULL,n INT NOT NULL,PRIMARY KEY(x,c)) WITHOUT ROWID")
             for path, identity in zip(paths, source["files"]):
                 rows_read = 0
-                for x, labels in read_chunks(path, features, native_label=identity["native_label"]):
+                invalid_read = 0
+                for x, labels, valid, bad_cells in release_chunks(path, features, source["layout"], identity["native_label"]):
                     observed.update(labels.tolist())
                     rows_read += len(labels)
+                    invalid_read += int((~valid).sum())
+                    invalid_native.update(labels[~valid].tolist())
+                    invalid_cells.update(bad_cells)
+                    x, labels = x[valid], labels[valid]
+                    if not len(x):
+                        continue
                     keep = bucket_mask(x)
                     if not keep.any():
                         continue
@@ -232,14 +298,24 @@ def build_cache(paths, source, view, target):
                                     ((v.tobytes(), int(c), int(n)) for v,c,n in zip(a,grouped.c,grouped.n)))
                     con.commit()
                 file_rows[identity["name"]] = rows_read
+                invalid_file_rows[identity["name"]] = invalid_read
                 if digest(path) != identity["sha256"]:
                     raise ValueError("CSV changed during ingestion")
                 print(f"{view}: ingested {path.name}, {sum(observed.values()):,} source rows", flush=True)
             totals = Counter()
             for label, count in observed.items():
                 totals[LABEL_MAP[label]] += count
-            if set(observed) != set(LABEL_MAP) or dict(totals) != FAMILY_COUNTS:
-                raise ValueError(f"Official Table 3 family counts mismatch: {dict(totals)}")
+            verify_raw_counts(dict(observed), dict(totals), source["layout"])
+            invalid = sum(invalid_native.values())
+            if invalid != spec["expected_invalid_rows"]:
+                raise ValueError(f"Unexpected nonfinite-row count: observed {invalid}; expected {spec['expected_invalid_rows']}; "
+                                 f"by class={dict(invalid_native)}; by feature={dict(invalid_cells)}")
+            eligible_native = {k:n-invalid_native[k] for k,n in observed.items()}
+            eligible_families = Counter()
+            for label, count in eligible_native.items():
+                eligible_families[LABEL_MAP[label]] += count
+            if any(n <= 0 for n in eligible_native.values()):
+                raise ValueError("A native class lost all finite records")
             groups = con.execute("SELECT COUNT(*) FROM (SELECT x FROM g GROUP BY x)").fetchone()[0]
             x = np.lib.format.open_memmap(result/"features.npy", mode="w+", dtype="<f4",
                                           shape=(groups,len(features)))
@@ -261,46 +337,83 @@ def build_cache(paths, source, view, target):
             x.flush(); hist.flush(); del x, hist
         audit.update(source_sha256=source["source_sha256"], source_layout=source["layout"],
                      source_rows=sum(observed.values()), source_file_rows=file_rows,
-                     source_schema_id=source["schema_id"],
+                     source_schema_id=source["schema_id"], source_count_spec=spec,
+                     invalid_rows=invalid, invalid_file_rows=invalid_file_rows,
+                     invalid_native_counts={k:invalid_native[k] for k in observed},
+                     invalid_feature_cells=dict(invalid_cells),
+                     eligible_rows=sum(eligible_native.values()), eligible_native_counts=eligible_native,
+                     eligible_family_counts=dict(eligible_families),
                      source_native_counts=dict(observed), source_family_counts=dict(totals),
                      features=list(features), view=view, hash_mod=HASH_MOD,
                      group_definition="exact raw float32 selected-feature equality",
-                     estimand="finite hash-bucket group subset, not full source population")
+                     estimand="finite-record hash-bucket group subset, not full raw source population")
         write_json(result/"audit.json", audit)
         seal(result)
         result.rename(target)
 
 
 def verify_source_accounting(audit, source):
-    """Reconcile manifest file identities, native/family totals and row counts."""
+    """Reconcile source manifest, exact raw counts, and finite-case exclusions."""
+    layout = source["layout"]
+    spec = count_spec(layout)
     native = audit["source_native_counts"]
-    totals = Counter()
-    if set(native) != set(LABEL_MAP) or any(type(n) is not int or n <= 0 for n in native.values()):
-        raise ValueError("Invalid native source counts")
-    for label, count in native.items():
-        totals[LABEL_MAP[label]] += count
+    totals = audit["source_family_counts"]
+    recalculated = Counter()
+    for label, n in native.items():
+        recalculated[LABEL_MAP[label]] += n
+    verify_raw_counts(native, totals, layout)
+    if dict(recalculated) != totals:
+        raise ValueError("Native/family source counts disagree")
     file_rows = audit["source_file_rows"]
+    bad_files = audit["invalid_file_rows"]
     files = source["files"]
-    if (len(files) != (CLASS_FILE_COUNT if source["layout"] == CLASS_LAYOUT else PART_COUNT)
-        or source["layout"] not in (CLASS_LAYOUT, PART_LAYOUT)
+    invalid_native = audit["invalid_native_counts"]
+    eligible_native = audit["eligible_native_counts"]
+    eligible_families = Counter()
+    invalid_cells = audit["invalid_feature_cells"]
+    expected_fields = CLASS_NATIVE_FEATURES if layout == CLASS_LAYOUT else layout_views(layout)[audit["view"]]
+    if (set(invalid_cells) != set(expected_fields)
+        or any(type(n) is not int or n < 0 or n > audit["invalid_rows"] for n in invalid_cells.values())
+        or sum(invalid_cells.values()) < audit["invalid_rows"]):
+        raise ValueError("Invalid nonfinite feature-cell accounting")
+    if (source["count_spec"] != spec or audit["source_count_spec"] != spec
+        or len(files) != (CLASS_FILE_COUNT if layout == CLASS_LAYOUT else PART_COUNT)
         or len({f["name"] for f in files}) != len(files)
         or set(file_rows) != {f["name"] for f in files}
+        or set(bad_files) != set(file_rows)
+        or set(invalid_native) != set(native) or set(eligible_native) != set(native)
         or any(type(n) is not int or n < 0 for n in file_rows.values())
+        or any(type(n) is not int or n < 0 or n > file_rows[k] for k,n in bad_files.items())
         or sum(file_rows.values()) != sum(native.values())
         or audit["source_rows"] != sum(native.values())
-        or audit["source_layout"] != source["layout"]
+        or audit["source_layout"] != layout
         or audit["source_sha256"] != source["source_sha256"]
         or audit.get("source_schema_id") != source.get("schema_id")
-        or dict(totals) != FAMILY_COUNTS or audit["source_family_counts"] != FAMILY_COUNTS):
+        or audit["invalid_rows"] != spec["expected_invalid_rows"]
+        or sum(invalid_native.values()) != audit["invalid_rows"]
+        or sum(bad_files.values()) != audit["invalid_rows"]):
         raise ValueError("Source packaging/accounting mismatch")
-    if source["layout"] == CLASS_LAYOUT:
+    for k,n in native.items():
+        bad = invalid_native[k]
+        if type(bad) is not int or bad < 0 or eligible_native[k] != n-bad or eligible_native[k] <= 0:
+            raise ValueError("Invalid native finite-case accounting")
+        eligible_families[LABEL_MAP[k]] += eligible_native[k]
+    if (audit["eligible_rows"] != sum(eligible_native.values())
+        or audit["eligible_family_counts"] != dict(eligible_families)
+        or set(audit["class_rows"]) != set(eligible_families)
+        or any(n <= 0 or n > eligible_families[k] for k,n in audit["class_rows"].items())):
+        raise ValueError("Invalid eligible population accounting")
+    if layout == CLASS_LAYOUT:
         check = Counter()
+        invalid_check = Counter()
         for f in files:
             if f["native_label"] not in LABEL_MAP:
                 raise ValueError("Unknown class-folder manifest label")
             check[f["native_label"]] += file_rows[f["name"]]
-        if dict(check) != native:
+            invalid_check[f["native_label"]] += bad_files[f["name"]]
+        if dict(check) != native or dict(invalid_check) != invalid_native:
             raise ValueError("Per-file and native-label counts disagree")
+
 
 def load_store(paths, source, view, cache):
     cache = Path(cache); cache.mkdir(parents=True, exist_ok=True)
@@ -316,7 +429,7 @@ def load_store(paths, source, view, cache):
     verify_source_accounting(audit,source)
     return Store(np.load(target/"features.npy", mmap_mode="r", allow_pickle=False),
                  np.load(target/"histograms.npy", mmap_mode="r", allow_pickle=False),
-                 sorted(FAMILY_COUNTS), audit)
+                 sorted(count_spec(source["layout"])["raw_family_counts"]), audit)
 
 
 def main():
@@ -334,8 +447,8 @@ def main():
         print("Counting source records before expensive preprocessing...", flush=True)
         counts = class_layout_counts(files)
         print("Data-only count audit:", json.dumps(counts, sort_keys=True), flush=True)
-        require_published_counts(counts)
-        print("Preliminary Table 3 family counts PASS.", flush=True)
+        require_class_counts(counts)
+        print(f"Preliminary frozen class-export raw counts PASS: {counts['total']:,} records.", flush=True)
     print("Full source-family counts and hashes will be validated during ingestion before training.", flush=True)
 
 
