@@ -1,0 +1,62 @@
+{
+  "datasets": [
+    {
+      "cells": 500,
+      "dataset": "nf_cic_v2",
+      "failures": {},
+      "numeric_status": "PASS"
+    },
+    {
+      "cells": 500,
+      "dataset": "nf_ton_v2",
+      "failures": {},
+      "numeric_status": "PASS"
+    },
+    {
+      "cells": 900,
+      "dataset": "nf_bot_v2",
+      "failures": {},
+      "numeric_status": "PASS"
+    }
+  ],
+  "full_scope": true,
+  "protocol": {
+    "commits": {
+      "v05": "5504349ae794cb09cc22cbc8d21a1f4ff31efa7c",
+      "v06": "160dbdf133bc22e835bcfd491d6be6b20d980141"
+    },
+    "comparator_sha256": "d25d2fe6c997c247ad4e71dedc516aed7efe5ba19356000a67d31a34d5cc28f0",
+    "expected_cells": 1900,
+    "host_release": "10",
+    "host_system": "Windows",
+    "input_fingerprints": {
+      "nf_bot_v2": {
+        "csv_sha256": "a94465c84ee393609db43464bc48bf84d01d1a68d1fe5b858071bf935d2e7a1b",
+        "original_archive_sha256": "3091a63d64477e6a2569c4b61c2754ffd8a5e51d1063a525fd97e96fbcaaa670"
+      },
+      "nf_cic_v2": {
+        "csv_sha256": "16a545a3e139b2e85d08b1b7d9d40328c3689a49d0deaafce6dcf8d7b63e1257",
+        "original_archive_sha256": "733d6924d5057594eeb9fadfa16d37da28b3dd2b058d1035f9e5aec2aca7f87c"
+      },
+      "nf_ton_v2": {
+        "csv_sha256": "7751fb955ca50a2c113ec455eddd39ca23fcfa99eb1ab488c4526c43c2a20081",
+        "original_archive_sha256": "cc7c40cb35c0827ba4fa9393798ed8d24ed63f8337497c402435434c9a5b4642"
+      }
+    },
+    "launcher_sha256": "447e1198d192280431f50a12d250713fab461aebe236f3d6a4e5a541f29e44b7",
+    "machine": "AMD64",
+    "mode": "all",
+    "operator_note": "Clean environment on executing machine; independent operator and hardware not verified.",
+    "planned_datasets": [
+      "nf_cic_v2",
+      "nf_ton_v2",
+      "nf_bot_v2"
+    ],
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "publication_eligible": false
+  },
+  "publication_eligible": false,
+  "retrained_cells": 1900,
+  "retrained_rounds": 47500,
+  "status": "PASS_NUMERICAL_REPRODUCTION"
+}
