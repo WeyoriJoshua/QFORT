@@ -1,0 +1,607 @@
+{
+  "dataset": "nf_ton_v2",
+  "version": "0.5.0",
+  "cells": 500,
+  "rounds": 12500,
+  "baseline_sealed_files": 1090,
+  "candidate_sealed_files": 1090,
+  "original_environment": {
+    "python": "3.11.9",
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "sklearn": "1.5.2",
+    "torch": "2.5.1+cpu",
+    "pennylane": "0.40.0"
+  },
+  "retrained_environment": {
+    "python": "3.11.9",
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "sklearn": "1.5.2",
+    "torch": "2.5.1+cpu",
+    "pennylane": "0.40.0"
+  },
+  "original_platform": "Windows-10-10.0.26300-SP0",
+  "retrained_platform": "Windows-10-10.0.26300-SP0",
+  "tolerances": {
+    "metric": {
+      "atol": 1e-08,
+      "rtol": 1e-10
+    },
+    "mass": {
+      "atol": 1e-05,
+      "rtol": 1e-10
+    },
+    "score_or_trajectory": {
+      "atol": 1e-05,
+      "rtol": 1e-06
+    },
+    "population_weights": {
+      "atol": 1e-08,
+      "rtol": 1e-10
+    },
+    "scaler": {
+      "atol": 1e-08,
+      "rtol": 1e-10
+    }
+  },
+  "checks": {
+    "manifest": 40,
+    "source_identity": 5,
+    "core_versions": 6,
+    "completion": 5,
+    "independent_candidate": 1,
+    "data_accounting": 60,
+    "holdout": 394,
+    "holdout_arrays": 918173,
+    "seed_design": 355,
+    "seed_arrays": 148215,
+    "scenario_design": 3370,
+    "partition_arrays": 410225,
+    "tuning_decisions": 40,
+    "tuning_tables": 14540,
+    "checkpoint_decisions": 500,
+    "test_records": 1049000,
+    "round_trajectories": 1068900,
+    "saved_predictions": 27372500,
+    "strict_alert_decisions": 25748000,
+    "csv_schema": 500,
+    "other_metrics": 18934,
+    "csv_identity": 7566,
+    "primary_metrics": 4500,
+    "operating_decisions": 1500,
+    "paired_directions": 7200,
+    "paired_seed_directions": 360
+  },
+  "failures": {},
+  "max_absolute_differences": {
+    "manifest": 0.0,
+    "source_identity": 0.0,
+    "completion": 0.0,
+    "data_accounting": 0.0,
+    "holdout": 0.0,
+    "holdout_arrays": 0.0,
+    "seed_design": 0.0,
+    "scenario_design": 0.0,
+    "tuning_decisions": 0.0,
+    "tuning_tables": 0.0,
+    "checkpoint_decisions": 0.0,
+    "test_records": 0.0,
+    "round_trajectories": 0.0,
+    "saved_predictions": 0.0,
+    "other_metrics": 0.0,
+    "primary_metrics": 0.0
+  },
+  "joint_gate_changes": 0,
+  "fpr01_compliance_changes": 0,
+  "fpr05_compliance_changes": 0,
+  "numeric_status": "PASS",
+  "paired_direction_checks": [
+    {
+      "treatment": "qfort",
+      "control": "fedavg",
+      "metric": "population_macro_f1",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "fedavg",
+      "metric": "population_mcc",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "fedavg",
+      "metric": "population_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "fedavg",
+      "metric": "fpr01_test_fpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "fedavg",
+      "metric": "fpr01_test_tpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "fedavg",
+      "metric": "fpr01_test_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "fedavg",
+      "metric": "fpr05_test_fpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "fedavg",
+      "metric": "fpr05_test_tpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "fedavg",
+      "metric": "fpr05_test_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "median",
+      "metric": "population_macro_f1",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "median",
+      "metric": "population_mcc",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "median",
+      "metric": "population_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "median",
+      "metric": "fpr01_test_fpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "median",
+      "metric": "fpr01_test_tpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "median",
+      "metric": "fpr01_test_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "median",
+      "metric": "fpr05_test_fpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "median",
+      "metric": "fpr05_test_tpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "median",
+      "metric": "fpr05_test_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "qfort_adaptive",
+      "metric": "population_macro_f1",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "qfort_adaptive",
+      "metric": "population_mcc",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "qfort_adaptive",
+      "metric": "population_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "qfort_adaptive",
+      "metric": "fpr01_test_fpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "qfort_adaptive",
+      "metric": "fpr01_test_tpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "qfort_adaptive",
+      "metric": "fpr01_test_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "qfort_adaptive",
+      "metric": "fpr05_test_fpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "qfort_adaptive",
+      "metric": "fpr05_test_tpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "qfort_adaptive",
+      "metric": "fpr05_test_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "reference",
+      "metric": "population_macro_f1",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "reference",
+      "metric": "population_mcc",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "reference",
+      "metric": "population_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "reference",
+      "metric": "fpr01_test_fpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "reference",
+      "metric": "fpr01_test_tpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "reference",
+      "metric": "fpr01_test_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "reference",
+      "metric": "fpr05_test_fpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "reference",
+      "metric": "fpr05_test_tpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort",
+      "control": "reference",
+      "metric": "fpr05_test_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "fedavg",
+      "metric": "population_macro_f1",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "fedavg",
+      "metric": "population_mcc",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "fedavg",
+      "metric": "population_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "fedavg",
+      "metric": "fpr01_test_fpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "fedavg",
+      "metric": "fpr01_test_tpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "fedavg",
+      "metric": "fpr01_test_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "fedavg",
+      "metric": "fpr05_test_fpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "fedavg",
+      "metric": "fpr05_test_tpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "fedavg",
+      "metric": "fpr05_test_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "median",
+      "metric": "population_macro_f1",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "median",
+      "metric": "population_mcc",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "median",
+      "metric": "population_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "median",
+      "metric": "fpr01_test_fpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "median",
+      "metric": "fpr01_test_tpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "median",
+      "metric": "fpr01_test_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "median",
+      "metric": "fpr05_test_fpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "median",
+      "metric": "fpr05_test_tpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "median",
+      "metric": "fpr05_test_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "qfort",
+      "metric": "population_macro_f1",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "qfort",
+      "metric": "population_mcc",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "qfort",
+      "metric": "population_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "qfort",
+      "metric": "fpr01_test_fpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "qfort",
+      "metric": "fpr01_test_tpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "qfort",
+      "metric": "fpr01_test_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "qfort",
+      "metric": "fpr05_test_fpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "qfort",
+      "metric": "fpr05_test_tpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "qfort",
+      "metric": "fpr05_test_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "reference",
+      "metric": "population_macro_f1",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "reference",
+      "metric": "population_mcc",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "reference",
+      "metric": "population_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "reference",
+      "metric": "fpr01_test_fpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "reference",
+      "metric": "fpr01_test_tpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "reference",
+      "metric": "fpr01_test_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "reference",
+      "metric": "fpr05_test_fpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "reference",
+      "metric": "fpr05_test_tpr",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    },
+    {
+      "treatment": "qfort_adaptive",
+      "control": "reference",
+      "metric": "fpr05_test_rare_recall",
+      "changed_cell_directions": 0,
+      "changed_seed_directions": 0
+    }
+  ],
+  "publication_eligible": false,
+  "interpretation": "Comparison only. Independent training provenance must be established separately; no operational reliability claim."
+}
