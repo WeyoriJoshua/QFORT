@@ -1,0 +1,106 @@
+"""Prospective protocol, data integrity, optimizer and audit checks."""
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+import unittest
+
+import numpy as np
+import pandas as pd
+
+from qfort.v07.data import bucket_mask, read_chunks, build_cache, fingerprint_source
+from qfort.v07.protocol import (LABEL_MAP, FAMILY_COUNTS, PROFILE, MODELS, METHODS,
+                                COMPACT_MODELS, COMPACT_METHODS, VIEWS)
+from qfort.v07.audit import check_cell, expected_keys
+from qfort.v05.evaluation import evaluate_views, threshold
+from qfort.v07.protocol import PRIORS
+
+
+class DataTests(unittest.TestCase):
+    def test_protocol(self):
+        self.assertEqual(len(LABEL_MAP),34)
+        self.assertEqual(sum(FAMILY_COUNTS.values()),46686579)
+        self.assertEqual(len(VIEWS["rich"]),45)
+        self.assertEqual(len(VIEWS["compact"]),16)
+        self.assertTrue(set(VIEWS["compact"])<set(VIEWS["rich"]))
+        manifest=dict(views=["rich","compact"],profile=PROFILE,
+            models={"rich":MODELS,"compact":COMPACT_MODELS},
+            methods={"rich":METHODS,"compact":COMPACT_METHODS})
+        self.assertEqual(len(expected_keys(manifest)),1600)
+
+    def test_group_bucket_invariant(self):
+        x=np.arange(160,dtype=np.float32).reshape(20,8)
+        a=bucket_mask(x)
+        b=bucket_mask(np.concatenate([x[::-1],x]))
+        np.testing.assert_array_equal(a,b[:20][::-1])
+        np.testing.assert_array_equal(a,b[20:])
+
+    def test_ingest_cross_shard_conflicting_group(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            a=np.arange(32,dtype=np.float32).reshape(16,2)
+            first=a[bucket_mask(a)][0]
+            p=root/"part-a.csv";q=root/"part-b.csv"
+            pd.DataFrame([(*first,"BenignTraffic"),(*first,"BenignTraffic")],
+                         columns=[" x"," y","label"]).to_csv(p,index=False)
+            pd.DataFrame([(*first,"DictionaryBruteForce")],
+                         columns=[" x"," y","label"]).to_csv(q,index=False)
+            source=fingerprint_source([p,q])
+            counts={"benign":2,"bruteforce":1}
+            with patch("qfort.v07.data.VIEWS",{"test":("x","y")}),                  patch("qfort.v07.data.FAMILY_COUNTS",counts),                  patch("qfort.v07.data.LABEL_MAP",{"BenignTraffic":"benign","DictionaryBruteForce":"bruteforce"}):
+                build_cache([p,q],source,"test",root/"cache")
+            hist=np.load(root/"cache"/"histograms.npy")
+            np.testing.assert_array_equal(hist,[[2,1]])
+
+    def test_unknown_label_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"part.csv"
+            p.write_text("x,label\n1,unknown\n")
+            with self.assertRaises(ValueError): list(read_chunks(p,("x",)))
+
+
+class AuditTests(unittest.TestCase):
+    def test_recompute_and_detect_change(self):
+        y=np.array([0,0,1,1]);w=np.ones(4);mixed=np.array([False,True,False,True])
+        score=np.array([-.2,.3,.6,.7]);arg=np.array([0,1,1,1]);attack=np.ones(4,dtype=int)
+        arrays=dict(test_score=score,calibration_score=score,test_argmax=arg,test_attack_argmax=attack)
+        obj=dict(raw=evaluate_views(arg,y,w,w,mixed,2,0,[1],score),operating_points=[])
+        for target in (.01,.05):
+            t=threshold(score,y,w,0,target)
+            v=evaluate_views(np.where(score>t["threshold"],attack,0),y,w,w,mixed,2,0,[1])
+            obj["operating_points"].append(dict(calibration=t,test=v,
+                operational_gate=True if target==.01 else None,
+                prior_precision={str(p):1. for p in PRIORS}))
+        check_cell(obj,arrays,(y,w,y,w,w,mixed),2,0,[1])
+        obj["raw"]["flow"]["macro_f1"]+=.01
+        with self.assertRaises(ValueError):check_cell(obj,arrays,(y,w,y,w,w,mixed),2,0,[1])
+
+
+try:
+    import torch
+except ImportError:
+    torch=None
+
+
+@unittest.skipIf(torch is None,"requires project PyTorch environment")
+class OptimizerTests(unittest.TestCase):
+    def test_scaffold_option_ii(self):
+        from qfort.v07.optim import control_update
+        ci=np.array([1.,2.]);c=np.array([.5,.5]);delta=np.array([-.2,.4])
+        np.testing.assert_allclose(control_update(ci,c,delta,2,.1),[1.5,-.5])
+
+    def test_sgd_mu_zero_and_scaffold_control_identity(self):
+        from qfort.v07.optim import FederatedOptimizer
+        from qfort.v02.runner import make_model
+        x=torch.randn(20,3,generator=torch.Generator().manual_seed(7))
+        y=torch.arange(20)%2
+        pools=[np.arange(5*i,5*(i+1)) for i in range(4)]
+        models=[make_model(3,2,"mlp",17,torch.device("cpu")) for _ in range(2)]
+        opts=[FederatedOptimizer(m,method,4,[5]*4,y,2) for m,method in zip(models,("fedavg_uniform","scaffold"))]
+        for opt,m in zip(opts,models):opt.round(m,x,y,pools,x[:4],y[:4],[],"none",17,0,.03)
+        for p,q in zip(models[0].parameters(),models[1].parameters()):torch.testing.assert_close(p,q)
+        for rnd in range(1,3):
+            opts[1].round(models[1],x,y,pools,x[:4],y[:4],[0],"reverse",17,rnd,.03)
+            np.testing.assert_allclose(opts[1].c,opts[1].ci.mean(0),atol=1e-10)
+
+
+if __name__=="__main__":unittest.main()
