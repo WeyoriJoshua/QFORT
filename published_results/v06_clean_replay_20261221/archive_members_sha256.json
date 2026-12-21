@@ -1,0 +1,18 @@
+{
+  "nf_bot_v2/comparison.json": "0bd3d9415950886f81198fae0305ef17572b9d076a885a3cd1cff56ddcd0e661",
+  "nf_bot_v2/discrepancy_examples.csv": "9b7b3a6aa4a77d48ab582f03222d41b8e1a375a6f5e08de9a217a14aa29fd7cb",
+  "nf_bot_v2/matched_primary_metrics.csv": "314f9e659c2e1123af29072dedf34dbee53c6190b28a79074ccb61d15810b5e5",
+  "nf_bot_v2/method_comparison.csv": "49aa869c9bd40d249b16982f464f44a1a74fe351b018f5983b9044d9cf14667a",
+  "nf_cic_v2/comparison.json": "7f6c780164e45efb48b7d7b958aa60a85e106c15ae4f8a46a3676b4f61c327b8",
+  "nf_cic_v2/discrepancy_examples.csv": "9b7b3a6aa4a77d48ab582f03222d41b8e1a375a6f5e08de9a217a14aa29fd7cb",
+  "nf_cic_v2/matched_primary_metrics.csv": "f8118963c9e871f01fe8d3bab23ea1e66487f9db7e784eb1f59ecf5fa4179fc1",
+  "nf_cic_v2/method_comparison.csv": "e9028447212a16222d4708086bc12992e7f49565feb169ec113b7e4439958e59",
+  "nf_ton_v2/comparison.json": "4604efa85e64341341b5f59d5ce6dc98489c9ba1278bf88629521ccd7cb33cde",
+  "nf_ton_v2/discrepancy_examples.csv": "9b7b3a6aa4a77d48ab582f03222d41b8e1a375a6f5e08de9a217a14aa29fd7cb",
+  "nf_ton_v2/matched_primary_metrics.csv": "a08d7e1edf7820725e795d114a5e1c5331d5220b0391e047481323c1b92e06fd",
+  "nf_ton_v2/method_comparison.csv": "75921c8de43b8e57d02d3c35b8d53b6660547eddf16da1a999f4a3370ddfb95c",
+  "pip_freeze.txt": "5867394e559983d208df7857e51c12d4527352e79b022c071ed0f73a6311e93a",
+  "preflight_v05.json": "4f2a4c5178af7fa062b2956693bfd07c2607a48e56920e6f710a19ee7e276da3",
+  "preflight_v06.json": "4f2a4c5178af7fa062b2956693bfd07c2607a48e56920e6f710a19ee7e276da3",
+  "reproduction_verdict.json": "00626b570e0e63aaba1ea3dfc054d76875246a0cd60dcd1af0045e80611674fa"
+}
