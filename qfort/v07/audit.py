@@ -90,8 +90,12 @@ def audit(run):
             verify_source_accounting(data,source)
             if audits:
                 previous=next(iter(audits.values()))["data"]
-                for field in ("source_file_rows","source_native_counts","source_family_counts","source_sha256"):
+                for field in ("source_file_rows","source_native_counts","source_family_counts","source_sha256",
+                              "invalid_rows","invalid_file_rows","invalid_native_counts",
+                              "eligible_native_counts","eligible_family_counts","eligible_rows"):
                     equal(data[field],previous[field],field)
+                if source["layout"]=="class_directory_pcap_csv":
+                    equal(data["invalid_feature_cells"],previous["invalid_feature_cells"],"invalid_feature_cells")
         classes=sorted(data["class_rows"]);benign=classes.index("benign")
         with np.load(base/"holdout.npz",allow_pickle=False) as z:
             holdout=(z["calibration"][:,1],z["calibration_weights"],z["test"][:,1],z["test_weights"],
