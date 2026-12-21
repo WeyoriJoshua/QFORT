@@ -21,8 +21,6 @@ if (-not $SmokeOnly -and (-not $CsvDir -or -not (Test-Path -LiteralPath $CsvDir 
 }
 if (-not $SmokeOnly) {
     $CsvDir = (Resolve-Path -LiteralPath $CsvDir).Path
-    $Files = @(Get-ChildItem -LiteralPath $CsvDir -Filter "*.csv" -File -Recurse)
-    if ($Files.Count -ne 169) { throw "Expected 169 original CSV shards; found $($Files.Count). Point -CsvDir at the extracted CSV directory only." }
 }
 New-Item -ItemType Directory -Force -Path $Workspace | Out-Null
 $Workspace = (Resolve-Path -LiteralPath $Workspace).Path
@@ -31,6 +29,9 @@ Write-Host "Workspace free space: $([math]::Round($Drive.Free / 1GB,2)) GiB"
 if (-not $SmokeOnly -and $Drive.Free -lt 20GB) { throw "At least 20 GiB free workspace recommended/required by this launcher; no source data is copied." }
 # Do not upgrade the frozen existing environment; check exact package versions.
 Run-Checked @("-c","import sys,importlib.metadata as m; assert sys.version_info[:2]==(3,11); expected={'numpy':'1.26.4','pandas':'2.2.3','scikit-learn':'1.5.2','torch':'2.5.1','pennylane':'0.40.0','autoray':'0.6.12','pytest':'8.3.4'}; actual={p:m.version(p) for p in expected}; print(actual); assert all(actual[p].split('+')[0]==v for p,v in expected.items()), 'Use requirements-quantum.txt frozen versions'")
+if (-not $SmokeOnly) {
+    Run-Checked @("-m","qfort.v07.data","--inspect",$CsvDir)
+}
 Run-Checked @("-m","pytest","-q")
 $Stamp = Get-Date -Format "yyyyMMdd_HHmmss_fff"
 if (-not $ResumePath) {
