@@ -109,6 +109,7 @@ def run(store,splits,out,identity,seeds=SEEDS,methods=PRIMARY,rounds=25):
                  "reference_counts":torch.bincount(yr[ref],minlength=k).tolist(),"fault_clients":faults.tolist()}
             write_json(path,row);write_json(checksum,{"cell":digest(path),"predictions":digest(path.with_suffix(".npz"))})
         rows.append({"key":list(key),"metrics":row["metrics"]})
+        print(f"Completed {i+1}/{len(keys)} {key}",flush=True)
     summary={"distinct_cells":len(rows),"rows":rows,"reference_independent_reuse":sorted(INDEPENDENT.intersection(methods))}
     write_json(out/"summary.json",summary);seal(out);verify(out)
     return summary
