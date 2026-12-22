@@ -93,7 +93,7 @@ def run(store,splits,out,identity,seeds=SEEDS,methods=PRIMARY,rounds=25):
         path=out/"cells"/f"{i:05d}.json"
         checksum=path.with_suffix(".sha256.json")
         if path.exists() and checksum.exists():
-            if read_json(checksum)!=digest(path):
+            if read_json(checksum)!={"cell":digest(path),"predictions":digest(path.with_suffix(".npz"))}:
                 raise ValueError("Checkpoint digest mismatch")
             row=read_json(path)
             if row["key"]!=list(key):
@@ -101,10 +101,13 @@ def run(store,splits,out,identity,seeds=SEEDS,methods=PRIMARY,rounds=25):
         else:
             model,trace=train_cell(x,y,pools,xr[ref],yr[ref],*data["validation"],target,k,faults,method,seed,rounds=rounds)
             xc,yc=data["calibration"];xt,yt=data["test"]
-            metrics=operational(predict(model,xc).numpy(),predict(model,xt).numpy(),yc.numpy(),yt.numpy(),k,benign,target)
+            cal,test=predict(model,xc).numpy(),predict(model,xt).numpy()
+            metrics=operational(cal,test,yc.numpy(),yt.numpy(),k,benign,target)
+            from .predictions import save_predictions
+            save_predictions(path.with_suffix(".npz"),cal,test,yc.numpy(),yt.numpy())
             row={"key":list(key),"metrics":metrics,"trace":trace,"target_counts":counts.tolist(),
                  "reference_counts":torch.bincount(yr[ref],minlength=k).tolist(),"fault_clients":faults.tolist()}
-            write_json(path,row);write_json(checksum,digest(path))
+            write_json(path,row);write_json(checksum,{"cell":digest(path),"predictions":digest(path.with_suffix(".npz"))})
         rows.append({"key":list(key),"metrics":row["metrics"]})
     summary={"distinct_cells":len(rows),"rows":rows,"reference_independent_reuse":sorted(INDEPENDENT.intersection(methods))}
     write_json(out/"summary.json",summary);seal(out);verify(out)

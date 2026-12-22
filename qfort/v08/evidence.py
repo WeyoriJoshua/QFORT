@@ -17,10 +17,14 @@ def audit(root):
     for i,key in enumerate(keys):
         path=root/"cells"/f"{i:05d}.json"
         check=path.with_suffix(".sha256.json")
-        expected.update([path.name,check.name])
-        if read_json(check)!=digest(path):
+        pred=path.with_suffix(".npz")
+        expected.update([path.name,check.name,pred.name])
+        if read_json(check)!={"cell":digest(path),"predictions":digest(pred)}:
             raise ValueError("Cell digest mismatch")
         row=read_json(path)
+        from .predictions import recompute
+        if recompute(pred,len(manifest["classes"]),manifest["classes"].index("benign"),manifest["target"])!=row["metrics"]:
+            raise ValueError("Prediction metric mismatch")
         if row["key"]!=key or summary["rows"][i]!={"key":key,"metrics":row["metrics"]}:
             raise ValueError("Cell summary mismatch")
         if [r["round"] for r in row["trace"]]!=list(range(1,manifest["rounds"]+1)):
@@ -33,4 +37,4 @@ def audit(root):
             raise ValueError("Reference mismatch")
     if {p.name for p in (root/"cells").iterdir()}!=expected:
         raise ValueError("Unexpected cell inventory")
-    return {"structural_audit":True,"cells":len(keys),"rounds":len(keys)*manifest["rounds"],"interactions":interactions(summary),"prediction_recomputed":False}
+    return {"structural_audit":True,"cells":len(keys),"rounds":len(keys)*manifest["rounds"],"interactions":interactions(summary),"prediction_recomputed":True}
