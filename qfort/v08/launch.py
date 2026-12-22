@@ -1,4 +1,4 @@
-"""Standalone candidate pilot; full campaign intentionally locked."""
+"""Standalone qualified pilot and fixed-design campaign."""
 import argparse
 import time
 from pathlib import Path
@@ -16,6 +16,7 @@ def main():
     p.add_argument("--csv-dir")
     p.add_argument("--cache")
     p.add_argument("--out",required=True)
+    p.add_argument("--mode",choices=["pilot","controls","full"],default="pilot")
     a=p.parse_args()
     torch.set_num_threads(2)
     torch.use_deterministic_algorithms(True)
@@ -43,12 +44,14 @@ def main():
         prepare(store,splits,seed,target)
         print("Transformed role qualification",seed,flush=True)
     ident=identity(source,a.dataset)
-    ident.update(mode="pilot",threads=2,deterministic=True)
+    ident.update(mode=a.mode,threads=2,deterministic=True)
     root=Path(a.out)
-    run(store,splits,root,ident,seeds=(101,),rounds=2)
+    from .campaign import PRIMARY
+    methods=("median","geomedian") if a.mode=="controls" else PRIMARY+("median","geomedian") if a.mode=="full" else PRIMARY
+    run(store,splits,root,ident,seeds=SEEDS if a.mode=="full" else (101,),methods=methods,rounds=25 if a.mode=="full" else 2)
     report=audit(root)
-    report.update(mode="pilot",publication_eligible=False,elapsed_seconds=time.perf_counter()-start,private_bytes=sum(p.stat().st_size for p in root.rglob("*") if p.is_file()))
-    write_json(root.parent/(root.name+"_pilot_audit.json"),report)
+    report.update(mode=a.mode,publication_eligible=False,elapsed_seconds=time.perf_counter()-start,private_bytes=sum(p.stat().st_size for p in root.rglob("*") if p.is_file()))
+    write_json(root.parent/(root.name+"_audit.json"),report)
     print(report,flush=True)
 
 if __name__=="__main__":
